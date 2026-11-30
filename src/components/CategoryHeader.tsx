@@ -34,7 +34,7 @@ const TOPIC_LABELS: Record<string, string> = {
   mystery: 'Детективы',
   'historical fiction': 'Исторический роман',
   humor: 'Юмор и сатира',
-  cookery: 'Кулинария',
+  cooking: 'Кулинария',
   travel: 'Путешествия',
   biography: 'Биографии и мемуары',
 };

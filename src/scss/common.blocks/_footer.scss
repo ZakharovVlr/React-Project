@@ -1,71 +1,73 @@
 .footer {
-    margin-top: auto; // Прижимает футер к низу экрана, если контента мало
-    width: 100%;
+  width: 100%;
+  margin-top: auto; // Прижимает футер к низу экрана, если контента мало
+  padding: 32px 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-serif);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+
+  &__container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px; // Подгони под ширину твоего основного контейнера
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__logo {
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 25px;
+    font-family: var(--font-display);
+  }
+
+  &__tagline {
+    max-width: 460px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-size: 14px;
+    text-decoration: none;
+    opacity: 0.8;
+    transition:
+      opacity 0.2s,
+      color 0.2s;
+
+    &:hover {
+      color: var(--color-accent-border);
+      opacity: 1;
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    font-size: 12px;
     border-top: 1px solid var(--color-border);
-    background: var(--color-bg);
-    font-family: var(--font-serif);
-    color: var(--color-text-muted);
-    padding: 32px 0;
-
-    &__container {
-        max-width: 1280px;
-        padding: 0 32px; // Подгони под ширину твоего основного контейнера
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    &__brand {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    &__logo {
-        font-size: 25px;
-        font-weight: 700;
-        font-family: var(--font-display);
-        color: var(--color-text);
-    }
-
-    &__tagline {
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.5;
-        max-width: 460px;
-    }
-
-    &__links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    &__link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--color-text);
-        text-decoration: none;
-        font-size: 14px;
-        opacity: 0.8;
-        transition: opacity 0.2s, color 0.2s;
-
-        &:hover {
-            opacity: 1;
-            color: var(--color-accent-border);
-        }
-    }
-
-    &__bottom {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding-top: 16px;
-        border-top: 1px solid var(--color-border);
-        font-size: 12px;
-    }
+  }
 }

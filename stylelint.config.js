@@ -2,10 +2,17 @@
 
 /** @type {import('stylelint').Config} */
 const config = {
-  extends: ['stylelint-config-standard'],
+  extends: ['stylelint-config-standard-scss'],
   ignoreFiles: ['**/fonts/', '**/images/'],
   plugins: ['stylelint-order'], //— плагин, который проверяет порядок свойств в CSS-правилах.
   rules: {
+    // Разрешаем @use 'common.blocks/_header' с подчёркиванием, как принято в вашем проекте
+    'scss/load-no-partial-leading-underscore': null,
+    // Отключаем капризную проверку порядка специфичности в больших БЭМ-блоках с &:hover и модификаторами
+    'no-descending-specificity': null,
+    // Разрешаем писать отдельно grid-template-rows / columns / areas вместо непонятного shorthand grid-template
+    'declaration-block-no-redundant-longhand-properties': null,
+
     'at-rule-empty-line-before': [ //— требует пустую строку перед CSS-директивами
       'always',
       {//, кроме случаев, когда:'blockless-after-blockless' — две безблочные директивы идут последовательно друг за другом;'first-nested' — если вложенная в правило директива идёт первой.

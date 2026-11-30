@@ -135,7 +135,15 @@ export default defineConfig(
       'react/prop-types': 'off', //— не нужен при TypeScript
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }], //— файл с компонентами должен экспортировать только компоненты (константы разрешены)
       'unused-imports/no-unused-imports': 'error', //— запрещает неиспользуемые импорты
-      'react-hooks/exhaustive-deps': 'off' //— отключаем навязывание лишних зависимостей в useEffect и т.п.
+      'react-hooks/exhaustive-deps': 'off', //— отключаем навязывание лишних зависимостей в useEffect и т.п.
+      'arrow-body-style': ['error', 'as-needed'], //— убирает ненужный return в стрелочных функциях
+      'react/self-closing-comp': [
+        'error',
+        {
+          component: true,
+          html: true,
+        },
+      ], //— автоматически закрывает пустые JSX-теги
     },
     settings: {
       react: {

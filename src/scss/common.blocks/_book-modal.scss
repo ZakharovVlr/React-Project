@@ -1,266 +1,268 @@
 .book-modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.75); // Затемнение фона
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
-    padding: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: rgb(0 0 0 / 75%); // Затемнение фона
 
-    @media (max-width: 600px) {
-        padding: 12px;
-    }
+  @media (width <= 600px) {
+    padding: 12px;
+  }
 }
 
 .book-modal {
-    background: var(--color-bg); // Темная тема
-    color: var(--color-text, #fff);
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh; // Не даем окну вылезать за пределы экрана по высоте
+  margin: 10px;
+  padding: 32px;
+  overflow-y: auto; // Включаем внутренний скролл, если контент длинный
+  color: var(--color-text, #fff);
+  background: var(--color-bg); // Темная тема
+  border-radius: 5px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
+
+  @media (width <= 600px) {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  @media (width <= 400px) {
+    gap: 10px;
+    margin: 0;
+    padding: 10px;
+  }
+
+  &__close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 2;
+    padding: 4px;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    @media (width <= 600px) {
+      top: 16px;
+      right: 16px;
+    }
+  }
+
+  &__container {
+    display: flex;
+    gap: 32px;
+
+    @media (width <= 600px) {
+      flex-direction: column;
+      gap: 20px;
+    }
+  }
+
+  &__left {
+    flex-shrink: 0;
+    width: 200px;
+
+    @media (width <= 600px) {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+  }
+
+  &__cover-wrapper {
     width: 100%;
-    max-width: 800px;
-    max-height: 90vh; // Не даем окну вылезать за пределы экрана по высоте
-    overflow-y: auto; // Включаем внутренний скролл, если контент длинный
-    border-radius: 5px;
-    padding: 32px;
-    position: relative;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-    margin: 10px;
+    max-width: 200px;
+    overflow: hidden;
+    background: var(--color-surface);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
+    aspect-ratio: 2 / 3;
 
-    @media (max-width: 600px) {
-        padding: 24px 20px;
-        border-radius: 16px;
+    @media (width <= 600px) {
+      max-width: 150px;
+    }
+  }
+
+  &__cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__no-cover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #8aeb79 0%, #000 100%);
+    opacity: 0.4;
+  }
+
+  &__right {
+    flex-grow: 1;
+    min-width: 0; // Защита от распирания flex-блока длинным текстом
+    padding: 5px;
+  }
+
+  &__type-tag {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    opacity: 0.5;
+
+    @media (width <= 400px) {
+      font-size: 10px;
+    }
+  }
+
+  &__title {
+    margin: 8px 0;
+    padding-right: 24px; // Чтобы заголовок не наезжал на крестик закрытия
+    font-size: 26px;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+
+    @media (width <= 600px) {
+      font-size: 22px;
     }
 
-    @media (max-width: 400px) {
-        padding: 10px;
-        gap: 10px;
-        margin: 0px;
+    @media (width <= 400px) {
+      margin: 4px 0;
+      font-size: 20px;
+    }
+  }
+
+  &__author {
+    margin-bottom: 20px;
+    font-size: 16px;
+    opacity: 0.7;
+
+    @media (width <= 400px) {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap; // Перенос на новую строку на узких экранах
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    @media (width <= 400px) {
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+  }
+
+  &__btn-read {
+    padding: 10px 24px;
+    color: #000;
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--color-accent);
+    border-radius: 100px;
+
+    &:hover {
+      opacity: 0.9;
     }
 
-    &__close {
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        background: transparent;
-        border: none;
-        color: inherit;
-        font-size: 20px;
-        cursor: pointer;
-        opacity: 0.6;
-        z-index: 2;
-        line-height: 1;
-        padding: 4px;
+    @media (width <= 400px) {
+      padding: 10px 22px;
+      font-size: 15px;
+    }
+  }
 
-        &:hover {
-            opacity: 1;
-        }
+  &__downloads {
+    font-size: 14px;
+    opacity: 0.5;
+  }
 
-        @media (max-width: 600px) {
-            top: 16px;
-            right: 16px;
-        }
+  &__details {
+    padding-top: 16px;
+    border-top: 1px solid rgb(255 255 255 / 10%);
+
+    h3 {
+      margin-bottom: 8px;
+      font-size: 16px;
     }
 
-    &__container {
-        display: flex;
-        gap: 32px;
-
-        @media (max-width: 600px) {
-            flex-direction: column;
-            gap: 20px;
-        }
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.8;
     }
 
-    &__left {
-        flex-shrink: 0;
-        width: 200px;
-
-        @media (max-width: 600px) {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-        }
+    @media (width <= 400px) {
+      padding-top: 5px;
+      font-size: 14px;
     }
+  }
 
-    &__cover-wrapper {
-        width: 100%;
-        max-width: 200px;
-        aspect-ratio: 2 / 3;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-        background: var(--color-surface);
+  &__meta-item {
+    margin-top: 12px;
+    font-size: 14px;
+  }
 
-        @media (max-width: 600px) {
-            max-width: 150px;
-        }
+  &__tags-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  &__tags-label {
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__tag {
+    padding: 4px 12px;
+    color: var(--color-text);
+    font-size: 12px;
+    font-family: var(--font-serif);
+    line-height: 1.3;
+    text-align: left;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      color 0.2s;
+
+    &:hover {
+      background: rgb(128 128 128 / 10%);
+      border-color: var(--color-accent-border);
     }
-
-    &__cover {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    &__no-cover {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0.4;
-        background: linear-gradient(135deg, #8aeb79 0%, #000000 100%);
-    }
-
-    &__right {
-        flex-grow: 1;
-        min-width: 0; // Защита от распирания flex-блока длинным текстом
-        padding: 5px;
-    }
-
-    &__type-tag {
-        font-size: 12px;
-        opacity: 0.5;
-        text-transform: uppercase;
-        display: block;
-
-        @media (max-width: 400px) {
-            font-size: 10px;
-        }
-    }
-
-    &__title {
-        font-size: 26px;
-        margin: 8px 0;
-        line-height: 1.25;
-        word-wrap: break-word;
-        padding-right: 24px; // Чтобы заголовок не наезжал на крестик закрытия
-
-        @media (max-width: 600px) {
-            font-size: 22px;
-        }
-
-        @media (max-width: 400px) {
-            margin: 4px 0;
-            font-size: 20px;
-        }
-    }
-
-    &__author {
-        font-size: 16px;
-        opacity: 0.7;
-        margin-bottom: 20px;
-
-        @media (max-width: 400px) {
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-    }
-
-    &__actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap; // Перенос на новую строку на узких экранах
-        gap: 16px;
-        margin-bottom: 24px;
-
-        @media (max-width: 400px) {
-            font-size: 14px;
-            margin-bottom: 5px;
-        }
-    }
-
-    &__btn-read {
-        background: var(--color-accent);
-        color: #000;
-        padding: 10px 24px;
-        border-radius: 100px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 15px;
-        white-space: nowrap;
-
-        &:hover {
-            opacity: 0.9;
-        }
-
-        @media (max-width: 400px) {
-            font-size: 15px;
-            padding: 10px 22px;
-        }
-    }
-
-    &__downloads {
-        font-size: 14px;
-        opacity: 0.5;
-    }
-
-    &__details {
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        padding-top: 16px;
-
-        h3 {
-            margin-bottom: 8px;
-            font-size: 16px;
-        }
-
-        p {
-            opacity: 0.8;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        @media (max-width: 400px) {
-            font-size: 14px;
-            padding-top: 5px;
-        }
-    }
-
-    &__meta-item {
-        margin-top: 12px;
-        font-size: 14px;
-    }
-
-        &__tags-section {
-        margin-top: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    &__tags-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--color-text-muted);
-    }
-
-    &__tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    &__tag {
-        font-family: var(--font-serif);
-        padding: 4px 12px;
-        font-size: 12px;
-        line-height: 1.3;
-        color: var(--color-text);
-        background: transparent;
-        border: 1px solid var(--color-border);
-        border-radius: 100px;
-        cursor: pointer;
-        text-align: left;
-        transition: border-color 0.2s, background-color 0.2s, color 0.2s;
-
-        &:hover {
-            border-color: var(--color-accent-border);
-            background: rgba(128, 128, 128, 0.1);
-        }
-    }
+  }
 }
-

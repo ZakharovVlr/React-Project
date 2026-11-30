@@ -11,10 +11,8 @@ type State = {
   hasError: boolean;
 };
 
-const hawk = new HawkCatcher({
-  token:
-    'eyJpbnRlZ3JhdGlvbklkIjoiMTJjMGJjN2YtZTZiNC00MGM5LTgyODktYzI2NDBlYTBhNTEyIiwic2VjcmV0IjoiYzQ2ODVhOWItNjJjYi00MjEyLThlNTEtMTNiYjhhNWI3YWE3In0=',
-});
+const hawkToken = import.meta.env.VITE_HAWK_TOKEN;
+const hawk = hawkToken ? new HawkCatcher({ token: hawkToken }) : null;
 
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
@@ -27,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    hawk.send(error, { componentStack: info.componentStack ?? '' });
+    hawk?.send(error, { componentStack: info.componentStack ?? '' });
   }
 
   render(): ReactNode {

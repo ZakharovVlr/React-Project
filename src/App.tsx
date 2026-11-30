@@ -1,14 +1,13 @@
-{
-  /*
-   src/App.tsx
+/*
+ src/App.tsx
 */
-}
 import { useEffect } from 'react';
 
 import BookList from './components/BookList';
 import BookModal from './components/BookModal';
 import CategoryHeader from './components/CategoryHeader';
 import CategoryList from './components/CategoryList';
+import CollectionView from './components/CollectionView';
 import EditorialHero from './components/EditorialHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Footer from './components/Footer';
@@ -39,14 +38,14 @@ export default function App(): ReactElement {
     return (): void => {
       promise.abort();
     };
-  }, [searchQuery, language, topic, isHomeView, dispatch]);
+  }, [searchQuery, language, topic, isHomeView, activeCollectionId, dispatch]);
 
   return (
     <div className='page'>
       <Header />
       <main className='page__content'>
         <SearchForm />
-        {!topic && <CategoryList />}
+        {!topic && !activeCollectionId && <CategoryList />}
 
         {isHomeView ? (
           <ErrorBoundary>
@@ -54,6 +53,10 @@ export default function App(): ReactElement {
               <EditorialHero />
               <HomeShelves />
             </>
+          </ErrorBoundary>
+        ) : activeCollectionId ? (
+          <ErrorBoundary>
+            <CollectionView collectionId={activeCollectionId} />
           </ErrorBoundary>
         ) : (
           <>

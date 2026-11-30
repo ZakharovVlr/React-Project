@@ -1,10 +1,6 @@
-{
-  /*
-   src/components/BookCard.tsx
+/*
+ src/components/BookCard.tsx
 */
-}
-
-/* src/components/BookCard.tsx */
 import { memo, useState } from 'react';
 import { FaBookOpen } from 'react-icons/fa';
 
@@ -13,12 +9,13 @@ import { setActiveBook } from '../store/SearchSlice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 
 import type { Book } from '../types/api';
+import type { ReactElement } from 'react';
 
 type BookCardProps = {
   book: Book;
 };
 
-function BookCard({ book }: BookCardProps): React.JSX.Element {
+function BookCard({ book }: BookCardProps): ReactElement {
   const dispatch = useAppDispatch();
   const [hasError, setHasError] = useState(false);
 

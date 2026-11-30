@@ -1,106 +1,113 @@
 // src/scss/common.blocks/search-bar.scss
+
 .search-bar {
-    position: relative;
-    display: flex;
-    align-items: center;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 100%;
+
+  &__input {
     width: 100%;
-    flex-shrink: 0;
+    height: 48px;
+    margin: 0 auto;
+    padding: 0 44px 0 24px;
+    color: var(--color-text);
+    font-size: 16px;
+    font-family: var(--font-serif);
+    background: var(--color-surface);
+    border: none;
+    border-radius: 100px;
 
-    &__input {
-        width: 100%;
-        height: 48px;
-        padding: 0 44px 0 24px;
-        margin: 0 auto;
-        border: none;
-        border-radius: 100px;
-        background: var(--color-surface);
-        font-size: 16px;
-        font-family: var(--font-serif);
-        color: var(--color-text);
-
-        &::placeholder {
-            color: var(--color-text-muted);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--color-accent-border);
-            outline-offset: 2px;
-        }
+    &::placeholder {
+      color: var(--color-text-muted);
     }
 
-        &__clear-btn {
-        position: absolute;
-        right: 12px;
-        top: 50%; // [ДОБАВЛЕНО] Центрируем строго по вертикали
-        transform: translateY(-50%); // [ДОБАВЛЕНО] Точная коррекция центра
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        border: none; // [ДОБАВЛЕНО] Тонкая рамка в стиле карточек и категорий
-        border-radius: 50%;
-        background: var(--color-surface); // [ДОБАВЛЕНО] Лёгкий тёмный фон вместо белого квадрата
-        color: var(--color-text-muted);
-        font-size: 24px; // [ДОБАВЛЕНО] Размер символа ✕
-        line-height: 1;
-        cursor: pointer;
-        transition: color 0.2s, background-color 0.2s, border-color 0.2s;
-
-        &:hover {
-            color: var(--color-accent-border);
-            border-color: var(--color-text-muted);
-        }
+    &:focus-visible {
+      outline: 2px solid var(--color-accent-border);
+      outline-offset: 2px;
     }
+  }
 
-        // Выпадающий список подсказок
-    &__suggestions {
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        right: 0;
-        margin: 0;
-        padding: 6px 0;
-        list-style: none;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 18px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        z-index: 100;
-        overflow: hidden; 
-        font-family: var(--font-serif);
+  &__clear-btn {
+    position: absolute;
+    top: 50%; // [ДОБАВЛЕНО] Центрируем строго по вертикали
+    right: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 24px; // [ДОБАВЛЕНО] Размер символа ✕
+    line-height: 1;
+    background: var(
+      --color-surface
+    ); // [ДОБАВЛЕНО] Лёгкий тёмный фон вместо белого квадрата
+    border: none; // [ДОБАВЛЕНО] Тонкая рамка в стиле карточек и категорий
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translateY(-50%); // [ДОБАВЛЕНО] Точная коррекция центра
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+
+    &:hover {
+      color: var(--color-accent-border);
+      border-color: var(--color-text-muted);
     }
+  }
 
-    &__suggestion-item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 7px 20px; 
-        cursor: pointer;
-        transition: background-color 0.15s ease;
+  // Выпадающий список подсказок
 
-        &:hover {
-            background-color: rgba(128, 128, 128, 0.12);
-        }
+  &__suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    z-index: 100;
+    margin: 0;
+    padding: 6px 0;
+    overflow: hidden;
+    font-family: var(--font-serif);
+    list-style: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  }
+
+  &__suggestion-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 20px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgb(128 128 128 / 12%);
     }
+  }
 
-    &__suggestion-title {
-        font-size: 13px; 
-        line-height: 1.3;
-        font-weight: 600;
-        color: var(--color-text);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+  &__suggestion-title {
+    overflow: hidden;
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
-    &__suggestion-author {
-        font-size: 11px; 
-        line-height: 1.2;
-        color: var(--color-text-muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+  &__suggestion-author {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }

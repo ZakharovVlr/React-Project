@@ -1,181 +1,185 @@
 // Сетка для списка карточек
+
 .books-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); // было 145px
-    gap: 14px; // было 16px
-    padding: 24px 0;
-    width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); // было 145px
+  gap: 14px; // было 16px
+  width: 100%;
+  padding: 24px 0;
 
-    @media (max-width: 900px) {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-    }
+  @media (width <= 900px) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
 
-    @media (max-width: 650px) {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-    }
+  @media (width <= 650px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
 
-    @media (max-width: 450px) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-        padding: 16px 0;
-    }
+  @media (width <= 450px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 16px 0;
+  }
 
-    &__empty {
-        text-align: center;
-        color: var(--color-text);
-        opacity: 0.6;
-        padding: 40px 0;
-        font-size: 16px;
-        grid-column: 1 / -1; // Чтобы надпись «Ничего не найдено» была по центру всей сетки
-    }
+  &__empty {
+    grid-column: 1 / -1; // Чтобы надпись «Ничего не найдено» была по центру всей сетки
+    padding: 40px 0;
+    color: var(--color-text);
+    font-size: 16px;
+    text-align: center;
+    opacity: 0.6;
+  }
 }
 
 // Стили самой карточки книги
+
 .book-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--color-surface); // Берем ваш текущий цвет инпута
-    border: 1px solid var(--color-border);
-    border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-surface); // Берем ваш текущий цвет инпута
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-text);
+  }
+
+  // Обёртка для обложки, чтобы сохранять пропорции книжного листа
+
+  &__cover-wrapper {
+    position: relative;
+    width: 100%;
     overflow: hidden;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    aspect-ratio: 2 / 3; // Пропорции стандартной книги
+  }
+
+  &__cover {
+    width: 100%;
     height: 100%;
-    cursor: pointer;
+    object-fit: cover; // Растягивает картинку без искажений
+    transition: transform 0.3s ease;
+  }
 
-    &:hover {
-        border-color: var(--color-text);
-    }
+  &__no-cover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-text);
+    font-size: 14px;
+    background: linear-gradient(135deg, #fff 0%, #000 100%);
+    opacity: 0.4;
+  }
 
-    // Обёртка для обложки, чтобы сохранять пропорции книжного листа
-    &__cover-wrapper {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 2 / 3; // Пропорции стандартной книги
-        background: var(--color-surface);
-        overflow: hidden;
-        border-bottom: 1px solid var(--color-border);
-    }
+  // Текстовый блок карточки
 
-    &__cover {
-        width: 100%;
-        height: 100%;
-        object-fit: cover; // Растягивает картинку без искажений
-        transition: transform 0.3s ease;
-    }
+  &__info {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    padding: 6px 8px;
+  }
 
-    &__no-cover {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 100%;
-        color: var(--color-text);
-        opacity: 0.4;
-        font-size: 14px;
-        background: linear-gradient(135deg, #ffffff 0%, #000000 100%);
-    }
+  &__title {
+    display: -webkit-box;
+    margin: 0 0 3px;
+    overflow: hidden;
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
 
-    // Текстовый блок карточки
-    &__info {
-        display: flex;
-        flex-direction: column;
-        padding: 6px 8px;
-        flex-grow: 1;
-    }
+  &__author {
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 10.5px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.6;
+  }
 
-    &__title {
-        font-size: 12px;
-        line-height: 1.25;
-        font-weight: 600;
-        color: var(--color-text);
-        margin: 0 0 3px 0;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
+  // Контейнер лоадера обложки (центрирует спиннер внутри обертки)
 
-    &__author {
-        font-size: 10.5px;
-        color: var(--color-text);
-        opacity: 0.6;
-        margin: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+  &__image-loader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: #1a1a1a;
+  }
 
-    // Контейнер лоадера обложки (центрирует спиннер внутри обертки)
-    &__image-loader {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #1a1a1a;
-        z-index: 2;
-    }
+  // Скрываем обложку (делаем прозрачной), пока она полностью не скачается
 
-    // Скрываем обложку (делаем прозрачной), пока она полностью не скачается
-    &--hidden {
-        opacity: 0;
-    }
-}
-
-// Модификатор для вашего существующего спиннера, чтобы сделать его меньше
-.loader__spinner--mini {
-    width: 24px;
-    height: 24px;
-    border-width: 2px;
+  &--hidden {
+    opacity: 0;
+  }
 }
 
 .books-list__more-wrapper {
-    display: flex;
-    flex-direction: column; // Выстраиваем кнопку и счетчик друг под другом
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 64px;
-    padding: 16px 0 40px;
-    width: 100%;
+  display: flex;
+  flex-direction: column; // Выстраиваем кнопку и счетчик друг под другом
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 0 40px;
 }
 
 .books-list__counter {
-    margin: 0;
-    font-family: var(--font-serif); // Тот же шрифт, что у кнопки
-    font-size: 13px;
-    color: var(--color-text-muted);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-family: var(--font-serif); // Тот же шрифт, что у кнопки
 }
 
 .books-list__more-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 190px;
-    height: 44px;
-    padding: 0 20px;
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 100px;
-    cursor: pointer;
-    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 190px;
+  height: 44px;
+  padding: 0 20px;
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: 15px;
+  font-family: var(--font-serif);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 100px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
 
-    &:hover {
-        border-color: var(--color-accent-border);
-        background: var(--color-accent);
-        transform: translateY(-2px);
-    }
+  &:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent-border);
+    transform: translateY(-2px);
+  }
 
-    &:active {
-        transform: translateY(0);
-    }
+  &:active {
+    transform: translateY(0);
+  }
 }

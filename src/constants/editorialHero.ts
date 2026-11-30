@@ -1,3 +1,4 @@
+//src/constants
 export type EditorialCollection = {
   id: string; // Уникальный slug для открытия темы
   size: 'featured' | 'medium' | 'compact'; // Размер в газетной сетке на главной
@@ -43,6 +44,7 @@ export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
     title: 'Подборка книг для детей всех возрастов',
     lead: 'Сказочные миры, которые в детстве кажутся волшебным приключением, а с годами открываются с новой стороны. Истории, к которым хочется возвращаться всей семьёй.',
     accentTheme: 'warm',
+    coverImage: '/editorialImages/childrens-classics.png',
     // 55: Удивительный волшебник из Страны Оз, 16: Питер Пэн, 236: Книга джунглей
     bookIds: [55, 16, 236],
   },

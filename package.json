@@ -11,15 +11,15 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "eslint": "eslint src/ --fix",
-    "prettier": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,html,css,md}\"",
-    "stylelint": "stylelint \"src/**/*.css\" --fix",
+    "prettier": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,html,css,scss,md}\"",
+    "stylelint": "stylelint \"src/**/*.{css,scss}\" --fix",
     "lint": "npm run stylelint && npm run eslint && npm run prettier",
     "prepare": "husky",
     "commit": "cz",
     "test": "vitest"
   },
   "lint-staged": {
-    "./src/**/*.css": [
+    "./src/**/*.{css,scss}": [
       "stylelint --fix",
       "prettier --write"
     ],
@@ -65,6 +65,7 @@
     "sass": "^1.108.0",
     "stylelint": "^16.24.0",
     "stylelint-config-standard": "^39.0.0",
+    "stylelint-config-standard-scss": "^16.0.0",
     "stylelint-order": "^7.0.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.44.0",

@@ -181,7 +181,7 @@ export const fetchMainPageSections = createAsyncThunk<
       fetch(`${baseUrl}/books/?topic=classic`, { signal: thunkAPI.signal }),
       fetch(`${baseUrl}/books/?topic=horror`, { signal: thunkAPI.signal }),
       fetch(`${baseUrl}/books/?topic=romance`, { signal: thunkAPI.signal }),
-      fetch(`${baseUrl}/books/?topic=cooking`, { signal: thunkAPI.signal }),
+      fetch(`${baseUrl}/books/?topic=cooking`, { signal: thunkAPI.signal }), // было cooking
     ]);
 
     if (!classicsRes.ok || !thrillersRes.ok || !loveStoriesRes.ok || !cookeryRes.ok) {

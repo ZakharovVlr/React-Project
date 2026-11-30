@@ -35,7 +35,7 @@ const categories: { label: string; topic: string }[] = [
   { label: 'Пьесы', topic: 'drama' },
   { label: 'Юмор и сатира', topic: 'humor' },
   { label: 'Биографии и мемуары', topic: 'biography' },
-  { label: 'Кулинария', topic: 'cookery' },
+  { label: 'Кулинария', topic: 'cooking' },
   { label: 'Путешествия', topic: 'travel' },
 ];
 
