@@ -6,8 +6,23 @@ import { fetchHeroBooks, setActiveCollectionId } from '../store/SearchSlice';
 
 import type { ReactElement } from 'react';
 
-export default function EditorialHero(): ReactElement {
+type EditorialHeroProps = {
+  onOpenArchive: () => void;
+};
+
+function formatBooksCount(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} книга`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} книги`;
+  return `${count} книг`;
+}
+
+export default function EditorialHero({
+  onOpenArchive,
+}: EditorialHeroProps): ReactElement {
   const dispatch = useAppDispatch();
+  const featuredCollections = EDITORIAL_COLLECTIONS.filter((c) => c.isFeatured);
 
   useEffect(() => {
     const allIds = Array.from(
@@ -27,7 +42,7 @@ export default function EditorialHero(): ReactElement {
   return (
     <section className='editorial-hero' aria-label='Выбор редакции'>
       <div className='editorial-hero__grid'>
-        {EDITORIAL_COLLECTIONS.map((collection) => (
+        {featuredCollections.map((collection) => (
           <article
             key={collection.id}
             className={`editorial-card editorial-card_size_${collection.size} editorial-card_accent_${collection.accentTheme}`}
@@ -54,11 +69,21 @@ export default function EditorialHero(): ReactElement {
               <h2 className='editorial-card__title'>{collection.title}</h2>
               <p className='editorial-card__lead'>{collection.lead}</p>
               <span className='editorial-card__meta'>
-                {collection.bookIds.length} книг в подборке →
+                {formatBooksCount(collection.bookIds.length)} в подборке →
               </span>
             </div>
           </article>
         ))}
+      </div>
+
+      <div className='editorial-hero__footer'>
+        <button
+          type='button'
+          className='editorial-hero__archive-btn'
+          onClick={onOpenArchive}
+        >
+          Все подборки редакции ({EDITORIAL_COLLECTIONS.length}) →
+        </button>
       </div>
     </section>
   );

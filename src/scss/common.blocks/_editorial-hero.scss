@@ -24,6 +24,29 @@
         'right-bottom';
     }
   }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  &__archive-btn {
+    padding: 8px 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--color-accent-border);
+      text-decoration: underline;
+    }
+  }
 }
 
 .editorial-card {
