@@ -10,7 +10,7 @@ import { setSearchQuery } from '../store/SearchSlice';
 
 // Импортируем синхронный экшен ввода и асинхронный экшен запроса
 import type { Book, APIResponse } from '../types/api';
-import type { ReactElement } from 'react';
+import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';
 
 export default function SearchForm(): ReactElement {
   const dispatch = useAppDispatch();
@@ -93,13 +93,39 @@ export default function SearchForm(): ReactElement {
     return (): void => clearTimeout(timer);
   }, [inputValue, searchQuery, dispatch]);
 
+  // 1. Обработчик изменения (onChange)
+  const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    setInputValue(e.target.value);
+  };
+
+  // 2. Обработчик отправки формы по Enter (onSubmit)
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    dispatch(setSearchQuery(inputValue));
+    setIsOpen(false);
+  };
+
+  // 3. Обработчик сброса формы (onReset)
+  const handleReset = (e: SyntheticEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    setInputValue('');
+    dispatch(setSearchQuery(''));
+    setSuggestions([]);
+    setIsOpen(false);
+  };
+
   return (
-    <form ref={formRef} className='search-bar' onSubmit={(e) => e.preventDefault()}>
+    <form
+      ref={formRef}
+      className='search-bar'
+      onSubmit={handleSubmit}
+      onReset={handleReset}
+    >
       <input
         type='text'
         className='search-bar__input'
         value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
+        onChange={handleChange}
         placeholder='Книги, авторы, жанры'
         autoComplete='off'
         onFocus={() => {
@@ -131,14 +157,8 @@ export default function SearchForm(): ReactElement {
 
       {inputValue && (
         <button
-          type='button'
+          type='reset'
           className='search-bar__clear-btn'
-          onClick={() => {
-            setInputValue('');
-            dispatch(setSearchQuery(''));
-            setSuggestions([]);
-            setIsOpen(false);
-          }}
           aria-label='Очистить поиск'
         >
           ✕

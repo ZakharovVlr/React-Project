@@ -1,6 +1,6 @@
 // src/scss/styles.scss
 
-@use 'fonts';
+@use '../assets/fonts/fonts';
 @use 'common.blocks/_header';
 @use 'common.blocks/_footer';
 @use 'common.blocks/_search-bar';
@@ -12,6 +12,7 @@
 @use 'common.blocks/_book-modal';
 @use 'common.blocks/_category-shelf';
 @use 'common.blocks/_editorial-hero';
+@use 'common.blocks/_editorial-article';
 
 * {
   box-sizing: border-box;
@@ -20,12 +21,14 @@
 :root {
   --color-bg: #1e1d1d;
   --color-surface: #2a2a2a;
+  --color-logo: #fff;
   --color-text: #fff;
   --color-text-muted: #9a9a9a;
-  --color-accent: #5efd83;
-  --color-accent-border: #23b845;
+  --color-accent: #89c7f3;
+  --color-accent-border: #6bb9f1;
   --color-border: #515151;
   --color-error: #f00;
+  --font-logo: 'Fondamento', serif;
   --font-serif: 'Noto Serif', georgia, serif;
   --font-display: 'EB Garamond', georgia, serif;
   --font-pixel: 'Bitcount Single', monospace;
@@ -39,7 +42,8 @@
   --color-text: #1a1a1a; // Глубокий темно-серый текст вместо резкого черного
   --color-text-muted: rgb(26 26 26 / 60%);
   --color-border: rgb(0 0 0 / 12%);
-  --color-accent: #04d936;
+  --color-accent: #0662a4;
+  --color-logo: #000;
 }
 
 body {

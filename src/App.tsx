@@ -7,7 +7,7 @@ import BookList from './components/BookList';
 import BookModal from './components/BookModal';
 import CategoryHeader from './components/CategoryHeader';
 import CategoryList from './components/CategoryList';
-import CollectionView from './components/CollectionView';
+import EditorialArticle from './components/EditorialArticle';
 import EditorialHero from './components/EditorialHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Footer from './components/Footer';
@@ -44,7 +44,7 @@ export default function App(): ReactElement {
     <div className='page'>
       <Header />
       <main className='page__content'>
-        <SearchForm />
+        {!activeCollectionId && <SearchForm />}
         {!topic && !activeCollectionId && <CategoryList />}
 
         {isHomeView ? (
@@ -56,7 +56,7 @@ export default function App(): ReactElement {
           </ErrorBoundary>
         ) : activeCollectionId ? (
           <ErrorBoundary>
-            <CollectionView collectionId={activeCollectionId} />
+            <EditorialArticle />
           </ErrorBoundary>
         ) : (
           <>

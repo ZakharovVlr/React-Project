@@ -39,7 +39,7 @@ export default function Header(): ReactElement {
 
   return (
     <header className='header'>
-      <div className='header__logo'>ColBook</div>
+      <div className='header__logo'>Colbook</div>
 
       <button
         type='button'

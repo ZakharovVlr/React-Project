@@ -9,7 +9,7 @@ export default function Footer(): ReactElement {
     <footer className='footer'>
       <div className='footer__container'>
         <div className='footer__brand'>
-          <span className='footer__logo'>ColBook</span>
+          <span className='footer__logo'>Colbook</span>
           <p className='footer__tagline'>
             Открытая онлайн-библиотека классической и мировой литературы.
           </p>
@@ -28,7 +28,7 @@ export default function Footer(): ReactElement {
 
         <div className='footer__bottom'>
           <span>
-            © {currentYear} ColBook. Все книги предоставлены в свободный доступ.
+            © {currentYear} Colbook. Все книги предоставлены в свободный доступ
           </span>
           <span className='footer__version'>v1.0.0</span>
         </div>

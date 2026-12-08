@@ -1,9 +1,9 @@
 .footer {
   width: 100%;
-  margin-top: auto; // Прижимает футер к низу экрана, если контента мало
+  margin-top: auto;
   padding: 32px 0;
   color: var(--color-text-muted);
-  font-family: var(--font-serif);
+  font-family: var(--font-serif); // Было var(--font-logo)
   background: var(--color-bg);
   border-top: 1px solid var(--color-border);
 
@@ -24,9 +24,10 @@
 
   &__logo {
     color: var(--color-text);
-    font-weight: 700;
-    font-size: 25px;
-    font-family: var(--font-display);
+    font-weight: 400; // Важно: у Fondamento только вес 400, без искусственного утолщения
+    font-size: 28px; // Чуть крупнее, так как Fondamento визуально компактнее
+    font-family: var(--font-logo); // Подтянет 'Fondamento'
+    font-style: italic;
   }
 
   &__tagline {

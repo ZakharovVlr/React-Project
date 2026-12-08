@@ -3,7 +3,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--color-border);
 
   @media (width <=400px) {
@@ -11,11 +11,12 @@
   }
 
   &__logo {
-    color: var(--color-accent-border);
-    font-weight: 700;
-    font-size: 36px;
-    font-family: var(--font-display);
-    letter-spacing: 1px;
+    color: var(--color-logo);
+    font-weight: 400;
+    font-size: 30px;
+    font-family: var(--font-logo);
+    font-style: italic; // Было italic — с normal будут те самые каллиграфические формы
+    letter-spacing: 0.5px;
 
     @media (width <=400px) {
       font-size: 26px;

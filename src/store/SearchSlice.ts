@@ -132,7 +132,6 @@ export const fetchHeroBooks = createAsyncThunk<
       (a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)
     );
     return sortedBooks;
-    // TODO 4: В catch обработайте AbortError так же, как в fetchMainPageSections.
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error;
