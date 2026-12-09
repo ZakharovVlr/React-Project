@@ -1,0 +1,143 @@
+// src/scss/common.blocks/_logo-snow.scss
+
+.header__logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: -14px -16px;
+  padding: 14px 16px;
+  overflow: hidden;
+
+  @media (width <=400px) {
+    margin: -10px -12px;
+    padding: 10px 12px;
+  }
+}
+
+.header__logo {
+  position: relative;
+  z-index: 2;
+}
+
+.header__snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 190px;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    top: -16px;
+    color: #60b5f6;
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0;
+    animation: logo-snowfall linear infinite;
+    user-select: none;
+
+    &::before {
+      content: '❄';
+    }
+
+    &:nth-child(1) {
+      left: 6%;
+      font-size: 9px;
+      animation-duration: 5s;
+      animation-delay: 0s;
+    }
+
+    &:nth-child(2) {
+      left: 17%;
+      font-size: 12px;
+      animation-duration: 6.5s;
+      animation-delay: 1.2s;
+    }
+
+    &:nth-child(3) {
+      left: 28%;
+      font-size: 14px;
+      animation-duration: 5.5s;
+      animation-delay: 2.5s;
+    }
+
+    &:nth-child(4) {
+      left: 40%;
+      font-size: 9px;
+      animation-duration: 7.2s;
+      animation-delay: 0.4s;
+    }
+
+    &:nth-child(5) {
+      left: 52%;
+      font-size: 11px;
+      animation-duration: 5.2s;
+      animation-delay: 1.8s;
+    }
+
+    &:nth-child(6) {
+      left: 63%;
+      font-size: 10px;
+      animation-duration: 6.6s;
+      animation-delay: 3.1s;
+    }
+
+    &:nth-child(7) {
+      left: 74%;
+      font-size: 13px;
+      animation-duration: 5.8s;
+      animation-delay: 0.9s;
+    }
+
+    &:nth-child(8) {
+      left: 84%;
+      font-size: 11px;
+      animation-duration: 7s;
+      animation-delay: 2.1s;
+    }
+
+    &:nth-child(9) {
+      left: 93%;
+      font-size: 9px;
+      animation-duration: 4.9s;
+      animation-delay: 1.5s;
+    }
+
+    &:nth-child(10) {
+      left: 46%;
+      font-size: 12px;
+      animation-duration: 6.1s;
+      animation-delay: 3.5s;
+    }
+  }
+}
+
+[data-theme='light'] .header__snow span {
+  color: var(--color-accent-border);
+}
+
+@keyframes logo-snowfall {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.7;
+  }
+
+  80% {
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: translateY(72px) translateX(10px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__snow {
+    display: none;
+  }
+}

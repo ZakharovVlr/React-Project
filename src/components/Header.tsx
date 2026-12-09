@@ -39,7 +39,22 @@ export default function Header(): ReactElement {
 
   return (
     <header className='header'>
-      <div className='header__logo'>Colbook</div>
+      <div className='header__logo-wrap'>
+        <div className='header__snow' aria-hidden='true'>
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+
+        <span className='header__logo'>Colbook</span>
+      </div>
 
       <button
         type='button'
