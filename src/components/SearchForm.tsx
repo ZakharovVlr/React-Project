@@ -6,65 +6,48 @@
 import { useEffect, useState, useRef } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { setSearchQuery } from '../store/SearchSlice';
+import {
+  clearSuggestions,
+  fetchSuggestions,
+  setSearchQuery,
+} from '../store/SearchSlice';
 
 // Импортируем синхронный экшен ввода и асинхронный экшен запроса
-import type { Book, APIResponse } from '../types/api';
 import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';
 
 export default function SearchForm(): ReactElement {
   const dispatch = useAppDispatch();
   const searchQuery = useAppSelector((state) => state.search.searchQuery);
+  const suggestions = useAppSelector((state) => state.search.suggestions);
   const [inputValue, setInputValue] = useState(searchQuery);
-  const [suggestions, setSuggestions] = useState<Book[]>([]); // Список книг-подсказок
   const [isOpen, setIsOpen] = useState<boolean>(false); // Открыт ли выпадающий список
   const formRef = useRef<HTMLFormElement>(null); // Ссылка на форму для отслеживания кликов снаружи
 
   useEffect(() => {
     //Как только пользователь ввел минимум 1 символ
     if (inputValue.trim().length < 1) {
-      setSuggestions([]);
+      dispatch(clearSuggestions());
       setIsOpen(false);
       return;
     }
 
-    const q = inputValue.trim().toLowerCase();
-    const controller = new AbortController();
+    let promise: { abort: () => void; unwrap: () => Promise<unknown> } | null = null;
+
     const timer = setTimeout(() => {
-      const fetchSuggestions = async (): Promise<void> => {
-        try {
-          const baseUrl =
-            import.meta.env.VITE_GUTENDEX_URL ?? 'https://gutendex-tqvo.onrender.com';
-          const response = await fetch(
-            `${baseUrl}/books/?search=${encodeURIComponent(inputValue.trim())}`,
-            { signal: controller.signal }
-          );
-
-          if (!response.ok) return;
-
-          const data = (await response.json()) as APIResponse;
-          //проверяем два условия
-          const dataFiltered = data.results.filter(
-            (book) =>
-              //Название книги в нижнем регистре начинается с q
-              book.title.toLowerCase().startsWith(q) ||
-              //имя хотя бы одного автора в нижнем регистре начинается с q
-              book.authors.some((author) => author.name.toLowerCase().startsWith(q))
-          );
-          setSuggestions(dataFiltered.slice(0, 7));
-          setIsOpen(true);
-        } catch (error) {
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-        }
-      };
-      void fetchSuggestions();
+      promise = dispatch(fetchSuggestions(inputValue));
+      promise
+        .unwrap()
+        .then(() => setIsOpen(true))
+        .catch(() => {
+          // Отменённый запрос (AbortError) или ошибка сети — просто не открываем список
+        });
     }, 100);
 
     return (): void => {
       clearTimeout(timer);
-      controller.abort();
+      promise?.abort();
     };
-  }, [inputValue]);
+  }, [inputValue, dispatch]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent): void => {
@@ -110,7 +93,7 @@ export default function SearchForm(): ReactElement {
     e.preventDefault();
     setInputValue('');
     dispatch(setSearchQuery(''));
-    setSuggestions([]);
+    dispatch(clearSuggestions());
     setIsOpen(false);
   };
 

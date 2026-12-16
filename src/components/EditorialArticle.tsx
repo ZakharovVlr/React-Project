@@ -1,9 +1,9 @@
-import { FaArrowLeft, FaBookOpen } from 'react-icons/fa';
-
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 import { setActiveBook, setActiveCollectionId } from '../store/SearchSlice';
 import { formatAuthorName } from '../utils/formatAuthorName';
+import BackButton from './ui/BackButton';
+import BookCover from './ui/BookCover';
 
 import type { ReactElement } from 'react';
 
@@ -32,10 +32,11 @@ export default function EditorialArticle(): ReactElement | null {
 
   return (
     <article className='editorial-article'>
-      <button type='button' className='editorial-article__back' onClick={handleBack}>
-        <FaArrowLeft size={12} />
-        <span>Назад к библиотеке</span>
-      </button>
+      <BackButton
+        label='Назад к библиотеке'
+        onClick={handleBack}
+        className='editorial-article__back'
+      />
 
       <header className='editorial-article__header'>
         <span className='editorial-article__kicker'>{collection.kicker}</span>
@@ -75,17 +76,13 @@ export default function EditorialArticle(): ReactElement | null {
                 className='editorial-article__book-cover-wrap'
                 onClick={() => dispatch(setActiveBook(book))}
               >
-                {coverUrl ? (
-                  <img
-                    src={coverUrl}
-                    alt={book.title}
-                    className='editorial-article__book-cover'
-                  />
-                ) : (
-                  <div className='editorial-article__no-cover'>
-                    <FaBookOpen size={28} />
-                  </div>
-                )}
+                <BookCover
+                  src={coverUrl}
+                  alt={book.title}
+                  className='editorial-article__book-cover'
+                  fallbackClassName='editorial-article__no-cover'
+                  iconSize={28}
+                />
               </div>
 
               <h2 className='editorial-article__book-heading'>

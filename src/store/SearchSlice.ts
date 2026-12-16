@@ -31,6 +31,9 @@ export type SearchState = {
   heroBooks: Book[];
   heroBooksStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
   activeCollectionId: string | null;
+  // подсказки автодополнения в поиске
+  suggestions: Book[];
+  suggestionsStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
 };
 
 const initialState: SearchState = {
@@ -51,6 +54,8 @@ const initialState: SearchState = {
   heroBooks: [],
   heroBooksStatus: 'idle',
   activeCollectionId: null,
+  suggestions: [],
+  suggestionsStatus: 'idle',
 };
 
 export const fetchBooks = createAsyncThunk<
@@ -206,6 +211,45 @@ export const fetchMainPageSections = createAsyncThunk<
   }
 });
 
+export const fetchSuggestions = createAsyncThunk<
+  Book[],
+  string, // введённый пользователем текст
+  { rejectValue: string }
+>('search/fetchSuggestions', async (query, thunkAPI) => {
+  const trimmed = query.trim();
+  if (trimmed.length < 1) return [];
+
+  try {
+    const baseUrl =
+      import.meta.env.VITE_GUTENDEX_URL ?? 'https://gutendex-tqvo.onrender.com';
+    const response = await fetch(
+      `${baseUrl}/books/?search=${encodeURIComponent(trimmed)}`,
+      {
+        signal: thunkAPI.signal,
+      }
+    );
+
+    if (!response.ok) {
+      return thunkAPI.rejectWithValue('Не удалось загрузить подсказки');
+    }
+
+    const data = (await response.json()) as APIResponse;
+    const q = trimmed.toLowerCase();
+    // Оставляем только книги, у которых название или автор начинается с запроса
+    const filtered = data.results.filter(
+      (book) =>
+        book.title.toLowerCase().startsWith(q) ||
+        book.authors.some((author) => author.name.toLowerCase().startsWith(q))
+    );
+    return filtered.slice(0, 7);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    return thunkAPI.rejectWithValue('Сбой сети при загрузке подсказок');
+  }
+});
+
 export const bookSlice = createSlice({
   name: 'search',
   initialState,
@@ -225,6 +269,10 @@ export const bookSlice = createSlice({
     },
     setActiveCollectionId: (state, action: PayloadAction<string | null>) => {
       state.activeCollectionId = action.payload;
+    },
+    clearSuggestions: (state) => {
+      state.suggestions = [];
+      state.suggestionsStatus = 'idle';
     },
   },
   extraReducers: (builder) => {
@@ -294,11 +342,26 @@ export const bookSlice = createSlice({
         state.heroBooksStatus = 'loading';
       })
       .addCase(fetchHeroBooks.fulfilled, (state, action) => {
+        state.heroBooksStatus = 'succeeded';
         state.heroBooks = action.payload;
       })
       .addCase(fetchHeroBooks.rejected, (state, action) => {
         if (action.meta.aborted) return;
         state.heroBooksStatus = 'failed';
+      })
+
+      // Обработка подсказок автодополнения
+      .addCase(fetchSuggestions.pending, (state) => {
+        state.suggestionsStatus = 'loading';
+      })
+      .addCase(fetchSuggestions.fulfilled, (state, action) => {
+        state.suggestionsStatus = 'succeeded';
+        state.suggestions = action.payload;
+      })
+      .addCase(fetchSuggestions.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+        state.suggestionsStatus = 'failed';
+        state.suggestions = [];
       });
   },
 });
@@ -309,6 +372,7 @@ export const {
   setTopic,
   setActiveBook,
   setActiveCollectionId,
+  clearSuggestions,
 } = bookSlice.actions;
 
 export default bookSlice.reducer;

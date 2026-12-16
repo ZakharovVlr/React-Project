@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { FaArrowLeft, FaSearch } from 'react-icons/fa';
+import { FaSearch } from 'react-icons/fa';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 import { setActiveCollectionId } from '../store/SearchSlice';
+import BackButton from './ui/BackButton';
 
 import type { ReactElement } from 'react';
 
@@ -31,10 +32,11 @@ export default function EditorialArchive({
 
   return (
     <section className='editorial-archive'>
-      <button type='button' className='editorial-archive__back' onClick={onClose}>
-        <FaArrowLeft size={12} />
-        <span>На главную</span>
-      </button>
+      <BackButton
+        label='Назад к библиотеке'
+        onClick={onClose}
+        className='editorial-archive__back'
+      />
 
       <div className='editorial-archive__tabs'>
         <button

@@ -1,69 +1,29 @@
-# React + TypeScript + Vite
+В проекте ColBook эта теория реализована один в один, только с помощью современного Redux Toolkit, который прячет всю скучную рутину «под капот».
+Вот как каждый термин из вашей статьи выглядит прямо в вашем коде (на примере поиска и загрузки книг):
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+1. View (Компоненты: SearchForm.tsx, BookList.tsx)
 
-Currently, two official plugins are available:
+• В теории: Компонент берет данные из хранилища и отправляет команды через dispatch.
+• У вас в ColBook:
+• BookList через хук useAppSelector забирает готовый массив книг books из хранилища и рисует карточки.
+• SearchForm при вводе текста вызывает dispatch(fetchBooks(...)) — то есть отправляет приказ на поиск.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+2. Action и Action Creator (fetchBooks и extraReducers)
 
-## Expanding the ESLint configuration
+• В теории: Объект { type: '...', payload: ... } и функция, которая его создает.
+• У вас в ColBook: Функция createAsyncThunk('search/fetchBooks', ...) сама генерирует сразу три экшена для каждого запроса к Gutendex API: 1. search/fetchBooks/pending (запрос ушел, включаем спиннер загрузки). 2. search/fetchBooks/fulfilled (книги пришли, в action.payload лежит список книг). 3. search/fetchBooks/rejected (произошла ошибка, в action.error лежит текст ошибки).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+3. Middleware (Посредник — redux-thunk)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+• В теории: Перехватывает экшен до редюсера, чтобы сходить на сервер по API (ведь сам редюсер не умеет делать асинхронные запросы).
+• У вас в ColBook: Когда вы вызываете dispatch(fetchBooks('Dickens')), в дело вступает встроенный посредник Thunk Middleware. Он перехватывает этот запуск, делает fetch на сервер gutendex.com, дожидается ответа и только потом отправляет обычный экшен fulfilled дальше в редюсер.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+4. Reducer (SearchSlice.ts)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+• В теории: Чистая функция, которая получает старый стейт + экшен и возвращает обновленный стейт.
+• У вас в ColBook: Весь ваш файл SearchSlice.ts (createSlice) — это и есть генератор редюсера. Внутри reducers и extraReducers вы описываете правила: «Когда придет fulfilled, положи action.payload.results в state.books и выключи state.loading = false».
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+5. Store и Enhancer (store/index.ts)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+• В теории: Единая база данных приложения (Store), подключенная через усилитель (Enhancer) к инструментам разработчика.
+• У вас в ColBook: В файле store/index.ts функция configureStore собирает ваши слайсы в единый store, автоматически подключает к нему Thunk Middleware и Enhancer для Redux DevTools (чтобы вы могли в браузере «путешествовать во времени» и смотреть историю каждого клика и запроса).

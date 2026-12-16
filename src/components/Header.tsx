@@ -1,6 +1,9 @@
 /* src/components/Header.tsx */
-import { useEffect, useState, type ReactElement } from 'react';
-import { FaGithub, FaInfoCircle, FaBug, FaMoon, FaSun, FaGlobe } from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+
+import HeaderMenu from './HeaderMenu';
+
+import type { ReactElement } from 'react';
 
 export default function Header(): ReactElement {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -67,64 +70,12 @@ export default function Header(): ReactElement {
         <span />
         <span />
       </button>
-
-      <nav className={`header__menu ${isMenuOpen ? 'header__menu--open' : ''}`}>
-        <div className='header__menu-top'>
-          <button
-            type='button'
-            className='header__close-button'
-            aria-label='Закрыть меню'
-            onClick={() => setMenuOpen(false)}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-
-        <ul className='header__menu-list'>
-          <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
-              <FaInfoCircle size={24} />
-              <span>О проекте</span>
-            </button>
-          </li>
-
-          <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
-              <FaBug size={24} />
-              <span>Сообщить об ошибке</span>
-            </button>
-          </li>
-
-          <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn' onClick={toggleTheme}>
-              {theme === 'dark' ? <FaSun size={24} /> : <FaMoon size={24} />}
-              <span>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</span>
-            </button>
-          </li>
-
-          <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
-              <FaGlobe size={24} />
-              <span>Язык</span>
-            </button>
-          </li>
-
-          <li className='header__menu-item'>
-            <a
-              href='https://github.com/ZakharovVlr/React-Project'
-              target='_blank'
-              rel='noreferrer'
-              aria-label='Исходный код на GitHub'
-            >
-              <FaGithub size={24} />
-            </a>
-          </li>
-
-          <li className='header__menu-item header__version'>v1.0.0</li>
-        </ul>
-      </nav>
-
+      <HeaderMenu
+        isOpen={isMenuOpen}
+        onClose={() => setMenuOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
       <div
         className={`header__overlay ${isMenuOpen ? 'header__overlay--open' : ''}`}
         onClick={() => setMenuOpen(false)}

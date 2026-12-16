@@ -1,27 +1,43 @@
-{
-  /*
-   src/components/BookModal.tsx
+/*
+ src/components/BookModal.tsx
 */
-}
-
-import { useState } from 'react';
-import { FaBookOpen } from 'react-icons/fa';
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useAppSelector, useAppDispatch } from '../hooks/store';
 import { setActiveBook, setSearchQuery, setTopic } from '../store/SearchSlice';
 import { formatAuthorName } from '../utils/formatAuthorName';
+import BookCover from './ui/BookCover';
 
 import type { ReactElement } from 'react';
 
 export default function BookModal(): ReactElement | null {
   const book = useAppSelector((state) => state.search.activeBook);
   const dispatch = useAppDispatch();
-  const [failedBookId, setFailedBookId] = useState<number | null>(null);
+  useEffect(() => {
+    if (!book) return;
+
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        dispatch(setActiveBook(null));
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+
+    return (): void => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [book, dispatch]);
 
   if (!book) return null;
 
+  const modalRoot = document.getElementById('react-modals');
+  if (!modalRoot) return null;
+
   const coverUrl = book.formats['image/jpeg'];
-  const showCover = Boolean(coverUrl) && failedBookId !== book.id;
 
   const authors =
     book.authors.map((a) => formatAuthorName(a.name)).join(', ') || 'Неизвестный автор';
@@ -47,7 +63,7 @@ export default function BookModal(): ReactElement | null {
     dispatch(setActiveBook(null));
   };
 
-  return (
+  return createPortal(
     <div className='book-modal-backdrop' onClick={handleClose}>
       <div className='book-modal' onClick={(e) => e.stopPropagation()}>
         <button
@@ -62,18 +78,13 @@ export default function BookModal(): ReactElement | null {
         <div className='book-modal__container'>
           <div className='book-modal__left'>
             <div className='book-modal__cover-wrapper'>
-              {showCover ? (
-                <img
-                  src={coverUrl}
-                  alt={book.title}
-                  className='book-modal__cover'
-                  onError={() => setFailedBookId(book.id)}
-                />
-              ) : (
-                <div className='book-modal__no-cover'>
-                  <FaBookOpen size={32} />
-                </div>
-              )}
+              <BookCover
+                src={coverUrl}
+                alt={book.title}
+                className='book-modal__cover'
+                fallbackClassName='book-modal__no-cover'
+                iconSize={32}
+              />
             </div>
           </div>
 
@@ -140,6 +151,7 @@ export default function BookModal(): ReactElement | null {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    modalRoot
   );
 }

@@ -1,12 +1,12 @@
 /*
  src/components/BookCard.tsx
 */
-import { memo, useState } from 'react';
-import { FaBookOpen } from 'react-icons/fa';
+import { memo } from 'react';
 
 import { useAppDispatch } from '../hooks/store';
 import { setActiveBook } from '../store/SearchSlice';
 import { formatAuthorName } from '../utils/formatAuthorName';
+import BookCover from './ui/BookCover';
 
 import type { Book } from '../types/api';
 import type { ReactElement } from 'react';
@@ -17,7 +17,6 @@ type BookCardProps = {
 
 function BookCard({ book }: BookCardProps): ReactElement {
   const dispatch = useAppDispatch();
-  const [hasError, setHasError] = useState(false);
 
   const coverUrl = book.formats['image/jpeg'];
   const authors =
@@ -26,19 +25,13 @@ function BookCard({ book }: BookCardProps): ReactElement {
   return (
     <article className='book-card' onClick={() => dispatch(setActiveBook(book))}>
       <div className='book-card__cover-wrapper'>
-        {coverUrl && !hasError ? (
-          <img
-            src={coverUrl}
-            alt={book.title}
-            className='book-card__cover'
-            loading='lazy'
-            onError={() => setHasError(true)}
-          />
-        ) : (
-          <div className='book-card__no-cover'>
-            <FaBookOpen size={32} />
-          </div>
-        )}
+        <BookCover
+          src={coverUrl}
+          alt={book.title}
+          className='book-card__cover'
+          fallbackClassName='book-card__no-cover'
+          iconSize={32}
+        />
       </div>
 
       <div className='book-card__info'>
