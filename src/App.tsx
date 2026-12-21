@@ -15,7 +15,7 @@ import Footer from './components/Footer';
 import Header from './components/Header';
 import HomeShelves from './components/HomeShelves';
 import Loader from './components/Loader';
-import SearchForm from './components/SearchForm';
+import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
 import { fetchBooks, setActiveCollectionId } from './store/search/index';
 

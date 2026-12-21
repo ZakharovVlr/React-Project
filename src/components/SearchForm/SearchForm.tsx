@@ -1,18 +1,13 @@
-{
-  /*
-   src/components/SearchForm.tsx
-*/
-}
+// src/components/SearchForm.tsx
 import { useEffect, useState, useRef } from 'react';
 
-import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { useAppDispatch, useAppSelector } from '../../hooks/store';
 import {
   setSearchQuery,
   clearSuggestions,
   fetchSuggestions,
-} from '../store/search/index';
+} from '../../store/search/index';
 
-// Импортируем синхронный экшен ввода и асинхронный экшен запроса
 import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';
 
 export default function SearchForm(): ReactElement {
@@ -20,11 +15,10 @@ export default function SearchForm(): ReactElement {
   const searchQuery = useAppSelector((state) => state.search.searchQuery);
   const suggestions = useAppSelector((state) => state.search.suggestions);
   const [inputValue, setInputValue] = useState(searchQuery);
-  const [isOpen, setIsOpen] = useState<boolean>(false); // Открыт ли выпадающий список
-  const formRef = useRef<HTMLFormElement>(null); // Ссылка на форму для отслеживания кликов снаружи
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    //Как только пользователь ввел минимум 1 символ
     if (inputValue.trim().length < 1) {
       dispatch(clearSuggestions());
       setIsOpen(false);
@@ -38,9 +32,7 @@ export default function SearchForm(): ReactElement {
       promise
         .unwrap()
         .then(() => setIsOpen(true))
-        .catch(() => {
-          // Отменённый запрос (AbortError) или ошибка сети — просто не открываем список
-        });
+        .catch(() => setIsOpen(false));
     }, 100);
 
     return (): void => {
@@ -76,19 +68,16 @@ export default function SearchForm(): ReactElement {
     return (): void => clearTimeout(timer);
   }, [inputValue, searchQuery, dispatch]);
 
-  // 1. Обработчик изменения (onChange)
   const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
     setInputValue(e.target.value);
   };
 
-  // 2. Обработчик отправки формы по Enter (onSubmit)
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
     dispatch(setSearchQuery(inputValue));
     setIsOpen(false);
   };
 
-  // 3. Обработчик сброса формы (onReset)
   const handleReset = (e: SyntheticEvent<HTMLFormElement>): void => {
     e.preventDefault();
     setInputValue('');

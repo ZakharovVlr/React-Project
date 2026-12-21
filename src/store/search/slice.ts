@@ -12,10 +12,10 @@ import { initialState } from './types';
 
 import type { Book } from '../../types/api';
 import type { PayloadAction } from '@reduxjs/toolkit';
-
+//createSlice — функция из Redux Toolkit («создать кусок хранилища»)
 export const bookSlice = createSlice({
-  name: 'search',
-  initialState,
+  name: 'search', //Это префикс (имя раздела). Из-за того, что тут написано 'search', Redux Toolkit автоматически склеит его с именем функции ниже и создаст строку типа 'search/setSearchQuery'
+  initialState, //пустые массивы books, heroBooks, cache, строку поиска searchQuery и т. д.
   reducers: {
     setSearchQuery: (state, action: PayloadAction<string>) => {
       state.searchQuery = action.payload;
