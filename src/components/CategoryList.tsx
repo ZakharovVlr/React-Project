@@ -6,7 +6,7 @@
 import { useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { setTopic } from '../store/SearchSlice';
+import { setTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
 

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { fetchMoreBooks } from '../store/SearchSlice';
+import { fetchMoreBooks } from '../store/search/index';
 import BookCard from './BookCard';
 import Loader from './Loader';
 

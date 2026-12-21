@@ -3,7 +3,7 @@
 */
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { setActiveCollectionId } from '../store/SearchSlice';
+import { setActiveCollectionId } from '../store/search/slice';
 import BookCard from './BookCard';
 import Loader from './Loader';
 

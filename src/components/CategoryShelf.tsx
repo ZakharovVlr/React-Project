@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useAppDispatch } from '../hooks/store';
-import { setTopic } from '../store/SearchSlice';
+import { setTopic } from '../store/search/slice';
 import BookCard from './BookCard';
 
 import type { Book } from '../types/api';

@@ -1,6 +1,6 @@
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { setActiveBook, setActiveCollectionId } from '../store/SearchSlice';
+import { setActiveBook, setActiveCollectionId } from '../store/search/slice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BackButton from './ui/BackButton';
 import BookCover from './ui/BookCover';

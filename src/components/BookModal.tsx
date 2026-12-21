@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAppSelector, useAppDispatch } from '../hooks/store';
-import { setActiveBook, setSearchQuery, setTopic } from '../store/SearchSlice';
+import { setActiveBook, setSearchQuery, setTopic } from '../store/search/slice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BookCover from './ui/BookCover';
 

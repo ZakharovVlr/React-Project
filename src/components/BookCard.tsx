@@ -4,7 +4,7 @@
 import { memo } from 'react';
 
 import { useAppDispatch } from '../hooks/store';
-import { setActiveBook } from '../store/SearchSlice';
+import { setActiveBook } from '../store/search/slice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BookCover from './ui/BookCover';
 

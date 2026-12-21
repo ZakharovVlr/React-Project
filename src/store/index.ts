@@ -1,8 +1,9 @@
 //src/store/index.ts
+//Достает из библиотеки Redux Toolkit главную функцию для сборки хранилища (store).
 import { configureStore } from '@reduxjs/toolkit';
 
 // Импортируем редюсер (название при импорте по умолчанию выбираем сами)
-import searchReducer from './SearchSlice';
+import searchReducer from './search/slice';
 
 export const store = configureStore({
   reducer: {

@@ -7,10 +7,10 @@ import { useEffect, useState, useRef } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 import {
+  setSearchQuery,
   clearSuggestions,
   fetchSuggestions,
-  setSearchQuery,
-} from '../store/SearchSlice';
+} from '../store/search/index';
 
 // Импортируем синхронный экшен ввода и асинхронный экшен запроса
 import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';

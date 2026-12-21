@@ -17,7 +17,7 @@ import HomeShelves from './components/HomeShelves';
 import Loader from './components/Loader';
 import SearchForm from './components/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
-import { fetchBooks, setActiveCollectionId } from './store/SearchSlice';
+import { fetchBooks, setActiveCollectionId } from './store/search/index';
 
 import type { ReactElement } from 'react';
 

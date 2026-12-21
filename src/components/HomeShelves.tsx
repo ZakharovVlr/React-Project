@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { fetchMainPageSections } from '../store/SearchSlice';
+import { fetchMainPageSections } from '../store/search/index';
 import CategoryShelf from './CategoryShelf';
 import Loader from './Loader';
 
