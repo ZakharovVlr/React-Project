@@ -6,14 +6,16 @@ import {
   setSearchQuery,
   clearSuggestions,
   fetchSuggestions,
+  selectSearchQuery,
+  selectSuggestions,
 } from '../../store/search/index';
 
 import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';
 
 export default function SearchForm(): ReactElement {
   const dispatch = useAppDispatch();
-  const searchQuery = useAppSelector((state) => state.search.searchQuery);
-  const suggestions = useAppSelector((state) => state.search.suggestions);
+  const searchQuery = useAppSelector(selectSearchQuery);
+  const suggestions = useAppSelector(selectSuggestions);
   const [inputValue, setInputValue] = useState(searchQuery);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const formRef = useRef<HTMLFormElement>(null);

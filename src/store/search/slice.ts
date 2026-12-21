@@ -1,4 +1,4 @@
-//src/store/SearchSlice.ts
+//src/store/search/slice.ts
 import { createSlice } from '@reduxjs/toolkit';
 
 import {
@@ -37,6 +37,26 @@ export const bookSlice = createSlice({
       state.suggestions = [];
       state.suggestionsStatus = 'idle';
     },
+  },
+  // 1. Добавляем «окошки выдачи» (селекторы) для всех основных полей слайса
+  selectors: {
+    selectSearchQuery: (state) => state.searchQuery,
+    selectLanguage: (state) => state.language,
+    selectTopic: (state) => state.topic,
+    selectBooks: (state) => state.books,
+    selectActiveBook: (state) => state.activeBook,
+    selectLoadingStatus: (state) => state.loadingStatus,
+    selectError: (state) => state.error,
+    selectNextUrl: (state) => state.nextUrl,
+    selectIsLoadingMore: (state) => state.isLoadingMore,
+    selectTotalCount: (state) => state.totalCount,
+    selectMainSections: (state) => state.mainSections,
+    selectMainSectionsStatus: (state) => state.mainSectionsStatus,
+    selectMainSectionsError: (state) => state.mainSectionsError,
+    selectHeroBooks: (state) => state.heroBooks,
+    selectHeroBooksStatus: (state) => state.heroBooksStatus,
+    selectActiveCollectionId: (state) => state.activeCollectionId,
+    selectSuggestions: (state) => state.suggestions,
   },
   extraReducers: (builder) => {
     builder
@@ -140,5 +160,26 @@ export const {
   setActiveCollectionId,
   clearSuggestions,
 } = bookSlice.actions;
+
+// 2. Достаём и экспортируем все селекторы наружу
+export const {
+  selectSearchQuery,
+  selectLanguage,
+  selectTopic,
+  selectBooks,
+  selectActiveBook,
+  selectLoadingStatus,
+  selectError,
+  selectNextUrl,
+  selectIsLoadingMore,
+  selectTotalCount,
+  selectMainSections,
+  selectMainSectionsStatus,
+  selectMainSectionsError,
+  selectHeroBooks,
+  selectHeroBooksStatus,
+  selectActiveCollectionId,
+  selectSuggestions,
+} = bookSlice.selectors;
 
 export default bookSlice.reducer;

@@ -17,19 +17,29 @@ import HomeShelves from './components/HomeShelves';
 import Loader from './components/Loader';
 import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
-import { fetchBooks, setActiveCollectionId } from './store/search/index';
+// Импортируем селекторы
+import {
+  fetchBooks,
+  setActiveCollectionId,
+  selectLoadingStatus,
+  selectError,
+  selectSearchQuery,
+  selectLanguage,
+  selectTopic,
+  selectActiveCollectionId,
+} from './store/search/index';
 
 import type { ReactElement } from 'react';
 
 export default function App(): ReactElement {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 
-  const status = useAppSelector((state) => state.search.loadingStatus);
-  const error = useAppSelector((state) => state.search.error);
-  const searchQuery = useAppSelector((state) => state.search.searchQuery);
-  const language = useAppSelector((state) => state.search.language);
-  const topic = useAppSelector((state) => state.search.topic);
-  const activeCollectionId = useAppSelector((state) => state.search.activeCollectionId);
+  const status = useAppSelector(selectLoadingStatus);
+  const error = useAppSelector(selectError);
+  const searchQuery = useAppSelector(selectSearchQuery);
+  const language = useAppSelector(selectLanguage);
+  const topic = useAppSelector(selectTopic);
+  const activeCollectionId = useAppSelector(selectActiveCollectionId);
   const dispatch = useAppDispatch();
 
   // Если пользователь начал поиск или выбрал категорию, закрываем архив

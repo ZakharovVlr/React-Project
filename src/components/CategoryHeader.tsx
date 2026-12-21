@@ -5,6 +5,7 @@
 }
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { selectTopic } from '../store/search/index';
 import { setTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
@@ -41,7 +42,7 @@ const TOPIC_LABELS: Record<string, string> = {
 
 export default function CategoryHeader(): ReactElement | null {
   const dispatch = useAppDispatch();
-  const topic = useAppSelector((state) => state.search.topic);
+  const topic = useAppSelector(selectTopic);
 
   if (!topic) {
     return null;

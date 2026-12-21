@@ -6,7 +6,15 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { fetchMoreBooks } from '../store/search/index';
+//экспортируем селекторы
+import {
+  fetchMoreBooks,
+  selectBooks,
+  selectLoadingStatus,
+  selectNextUrl,
+  selectIsLoadingMore,
+  selectTotalCount,
+} from '../store/search/index';
 import BookCard from './BookCard';
 import Loader from './Loader';
 
@@ -14,11 +22,11 @@ import type { ReactElement } from 'react';
 
 export default function BookList(): ReactElement | null {
   const dispatch = useAppDispatch();
-  const books = useAppSelector((state) => state.search.books);
-  const loadingStatus = useAppSelector((state) => state.search.loadingStatus);
-  const nextUrl = useAppSelector((state) => state.search.nextUrl);
-  const isLoadingMore = useAppSelector((state) => state.search.isLoadingMore);
-  const totalCount = useAppSelector((state) => state.search.totalCount);
+  const books = useAppSelector(selectBooks);
+  const loadingStatus = useAppSelector(selectLoadingStatus);
+  const nextUrl = useAppSelector(selectNextUrl);
+  const isLoadingMore = useAppSelector(selectIsLoadingMore);
+  const totalCount = useAppSelector(selectTotalCount);
 
   const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
   const gridRef = useCallback((node: HTMLDivElement | null) => {

@@ -3,6 +3,7 @@ import { FaSearch } from 'react-icons/fa';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { selectHeroBooks } from '../store/search/index';
 import { setActiveCollectionId } from '../store/search/slice';
 import BackButton from './ui/BackButton';
 
@@ -16,7 +17,7 @@ export default function EditorialArchive({
   onClose,
 }: EditorialArchiveProps): ReactElement {
   const dispatch = useAppDispatch();
-  const heroBooks = useAppSelector((state) => state.search.heroBooks);
+  const heroBooks = useAppSelector(selectHeroBooks);
   const [activeTab, setActiveTab] = useState<'latest' | 'search'>('latest');
   const [query, setQuery] = useState('');
 

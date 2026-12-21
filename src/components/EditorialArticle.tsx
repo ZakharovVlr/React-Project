@@ -1,6 +1,11 @@
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { setActiveBook, setActiveCollectionId } from '../store/search/slice';
+import {
+  setActiveBook,
+  setActiveCollectionId,
+  selectActiveCollectionId,
+  selectHeroBooks,
+} from '../store/search/index';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BackButton from './ui/BackButton';
 import BookCover from './ui/BookCover';
@@ -9,8 +14,8 @@ import type { ReactElement } from 'react';
 
 export default function EditorialArticle(): ReactElement | null {
   const dispatch = useAppDispatch();
-  const activeCollectionId = useAppSelector((state) => state.search.activeCollectionId);
-  const heroBooks = useAppSelector((state) => state.search.heroBooks);
+  const activeCollectionId = useAppSelector(selectActiveCollectionId);
+  const heroBooks = useAppSelector(selectHeroBooks);
 
   if (!activeCollectionId) return null;
 

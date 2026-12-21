@@ -3,6 +3,7 @@
 */
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { selectHeroBooks, selectHeroBooksStatus } from '../store/search/index';
 import { setActiveCollectionId } from '../store/search/slice';
 import BookCard from './BookCard';
 import Loader from './Loader';
@@ -17,8 +18,8 @@ export default function CollectionView({
   collectionId,
 }: CollectionViewProps): ReactElement | null {
   const dispatch = useAppDispatch();
-  const heroBooks = useAppSelector((state) => state.search.heroBooks);
-  const heroBooksStatus = useAppSelector((state) => state.search.heroBooksStatus);
+  const heroBooks = useAppSelector(selectHeroBooks);
+  const heroBooksStatus = useAppSelector(selectHeroBooksStatus);
 
   const collection = EDITORIAL_COLLECTIONS.find((item) => item.id === collectionId);
 

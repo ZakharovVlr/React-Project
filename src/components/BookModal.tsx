@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAppSelector, useAppDispatch } from '../hooks/store';
+import { selectActiveBook } from '../store/search/index';
 import { setActiveBook, setSearchQuery, setTopic } from '../store/search/slice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BookCover from './ui/BookCover';
@@ -12,7 +13,7 @@ import BookCover from './ui/BookCover';
 import type { ReactElement } from 'react';
 
 export default function BookModal(): ReactElement | null {
-  const book = useAppSelector((state) => state.search.activeBook);
+  const book = useAppSelector(selectActiveBook);
   const dispatch = useAppDispatch();
   useEffect(() => {
     if (!book) return;

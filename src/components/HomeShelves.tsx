@@ -2,7 +2,13 @@
 import { useEffect } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { fetchMainPageSections } from '../store/search/index';
+//экспортируем селекторы
+import {
+  fetchMainPageSections,
+  selectMainSections,
+  selectMainSectionsStatus,
+  selectMainSectionsError,
+} from '../store/search/index';
 import CategoryShelf from './CategoryShelf';
 import Loader from './Loader';
 
@@ -10,9 +16,9 @@ import type { ReactElement } from 'react';
 
 export default function HomeShelves(): ReactElement | null {
   const dispatch = useAppDispatch();
-  const sections = useAppSelector((state) => state.search.mainSections);
-  const status = useAppSelector((state) => state.search.mainSectionsStatus);
-  const error = useAppSelector((state) => state.search.mainSectionsError);
+  const sections = useAppSelector(selectMainSections);
+  const status = useAppSelector(selectMainSectionsStatus);
+  const error = useAppSelector(selectMainSectionsError);
 
   useEffect(() => {
     if (status === 'idle') {

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { selectTopic } from '../store/search/index';
 import { setTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
@@ -41,7 +42,7 @@ const categories: { label: string; topic: string }[] = [
 
 export default function CategoryList(): ReactElement {
   const dispatch = useAppDispatch();
-  const activeTopic = useAppSelector((state) => state.search.topic);
+  const activeTopic = useAppSelector(selectTopic);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleClick = (topic: string): void => {

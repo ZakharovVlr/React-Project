@@ -19,6 +19,26 @@ export {
   fetchMainPageSections,
   fetchSuggestions,
 } from './thunks';
+//ре-экспорт селекторов
+export {
+  selectSearchQuery,
+  selectLanguage,
+  selectTopic,
+  selectBooks,
+  selectActiveBook,
+  selectLoadingStatus,
+  selectError,
+  selectNextUrl,
+  selectIsLoadingMore,
+  selectTotalCount,
+  selectMainSections,
+  selectMainSectionsStatus,
+  selectMainSectionsError,
+  selectHeroBooks,
+  selectHeroBooksStatus,
+  selectActiveCollectionId,
+  selectSuggestions,
+} from './slice';
 
 export { initialState } from './types';
 export type { SearchState, MainSectionsData } from './types';
