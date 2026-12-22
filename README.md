@@ -1,29 +1,125 @@
-В проекте ColBook эта теория реализована один в один, только с помощью современного Redux Toolkit, который прячет всю скучную рутину «под капот».
-Вот как каждый термин из вашей статьи выглядит прямо в вашем коде (на примере поиска и загрузки книг):
+# Colbook
 
-1. View (Компоненты: SearchForm.tsx, BookList.tsx)
+Веб-каталог книг поверх кастомного бэкенда на базе Gutendex (React 19, TypeScript, Redux Toolkit, SCSS, Vite). Проект сделан с акцентом на живой поиск с автодополнением, отмену гонок запросов, кэширование в сторе и редакторские подборки.
 
-• В теории: Компонент берет данные из хранилища и отправляет команды через dispatch.
-• У вас в ColBook:
-• BookList через хук useAppSelector забирает готовый массив книг books из хранилища и рисует карточки.
-• SearchForm при вводе текста вызывает dispatch(fetchBooks(...)) — то есть отправляет приказ на поиск.
+> Скриншоты ниже можно положить в репозиторий (например, в `docs/` или `public/`) и при необходимости заменить пути на актуальные ссылки деплоя.
 
-2. Action и Action Creator (fetchBooks и extraReducers)
+![Главная страница Colbook](public/readImages/home.png)
+![Выпадающий список подсказок поиска](docs/suggestions.png)
 
-• В теории: Объект { type: '...', payload: ... } и функция, которая его создает.
-• У вас в ColBook: Функция createAsyncThunk('search/fetchBooks', ...) сама генерирует сразу три экшена для каждого запроса к Gutendex API: 1. search/fetchBooks/pending (запрос ушел, включаем спиннер загрузки). 2. search/fetchBooks/fulfilled (книги пришли, в action.payload лежит список книг). 3. search/fetchBooks/rejected (произошла ошибка, в action.error лежит текст ошибки).
+## Скрипты
 
-3. Middleware (Посредник — redux-thunk)
+npm run dev # Запуск dev-сервера Vite
+npm run build # Проверка типов (tsc -b) и продакшен-сборка
+npm run preview # Предпросмотр сборки
+npm run test # Запуск тестов (Vitest)
+npm run lint # Stylelint + ESLint + Prettier
+npm run eslint # Автофикс ESLint
+npm run stylelint # Автофикс Stylelint
+npm run prettier # Форматирование Prettier
+npm run commit # Интерактивный коммит через Commitizen
 
-• В теории: Перехватывает экшен до редюсера, чтобы сходить на сервер по API (ведь сам редюсер не умеет делать асинхронные запросы).
-• У вас в ColBook: Когда вы вызываете dispatch(fetchBooks('Dickens')), в дело вступает встроенный посредник Thunk Middleware. Он перехватывает этот запуск, делает fetch на сервер gutendex.com, дожидается ответа и только потом отправляет обычный экшен fulfilled дальше в редюсер.
+## Ключевые возможности и архитектура
 
-4. Reducer (SearchSlice.ts)
+- **Живой поиск с автодополнением (`SearchForm`)**
+  - Раздельные таймеры `setTimeout`: быстрые подсказки (100 мс) и обновление основного запроса (150 мс).
+  - Интеграция с серверным эндпоинтом `/books/suggest/` (`limit=7`) через `fetchSuggestions`.
+  - Защита от race condition: `AbortController` (`thunkAPI.signal` / `abort()`), флаг `cancelled` и игнорирование `AbortError` при закрытии списка.
+  - Кастомный dropdown с обработкой `mousedown` / `e.preventDefault()`, выбором элемента и кнопкой сворачивания стрелкой в футере без сброса строки поиска.
+- **Управление состоянием и кэширование (`src/store/search`)**
+  - Кэширование результатов поиска по ключу `${query}|${lang}|${topic}` и обновление кэша при догрузке страниц (`fetchMoreBooks`).
+  - Защита от дублирующих запросов через `condition` в `createAsyncThunk` (в том числе с учётом `pending`-статуса и React StrictMode).
+  - Отдельные состояния для главного редакторского блока (`heroBooks`), полок главной страницы (`mainSections`), пагинации и модального окна книги (`BookModal`).
+- **Редакторские разделы и устойчивость UI**
+  - Главная витрина с `EditorialHero` и `HomeShelves`, архив подборок (`EditorialArchive`), статья подборки (`EditorialArticle`) и фильтрация по категориям (`CategoryList`, `CategoryHeader`).
+  - `ErrorBoundary` вокруг ключевых блоков и модального окна, а также интеграция `@hawk.so/javascript` для трекинга ошибок.
+- **Качество кода и окружение**
+  - Строгая проверка типов (`tsc -b`), ESLint (включая `perfectionist`, `unused-imports`, `import`), Stylelint (`stylelint-order`, SCSS), Prettier, Husky + `lint-staged` и Commitizen.
+  - Модульные тесты на Vitest + Testing Library (`src/test`).
+  - Бэкенд/БД на Render: PostgreSQL 18.7 (`gutendex-db-2`, регион Frankfurt) и API-сервис Gutendex.
 
-• В теории: Чистая функция, которая получает старый стейт + экшен и возвращает обновленный стейт.
-• У вас в ColBook: Весь ваш файл SearchSlice.ts (createSlice) — это и есть генератор редюсера. Внутри reducers и extraReducers вы описываете правила: «Когда придет fulfilled, положи action.payload.results в state.books и выключи state.loading = false».
+## Стек
 
-5. Store и Enhancer (store/index.ts)
+- **Frontend**: React `^19.1.1`, React DOM `^19.1.1`, Redux Toolkit `^2.14.0`, React Redux `^9.3.1`, TypeScript `~5.8.3`, Vite `^7.1.7`, Sass `^1.108.0`, React Icons `^5.7.0`.
+- **Линтинг и коммиты**: ESLint 9, Stylelint 16, Prettier 3, Husky 9, lint-staged 16, Commitizen.
+- **Тесты**: Vitest 5, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`.
 
-• В теории: Единая база данных приложения (Store), подключенная через усилитель (Enhancer) к инструментам разработчика.
-• У вас в ColBook: В файле store/index.ts функция configureStore собирает ваши слайсы в единый store, автоматически подключает к нему Thunk Middleware и Enhancer для Redux DevTools (чтобы вы могли в браузере «путешествовать во времени» и смотреть историю каждого клика и запроса).
+## Структура проекта
+
+```text
+src/
+├── assets/
+│   ├── fonts/
+│   │   ├── BitcountSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf
+│   │   ├── EBGaramond-VariableFont_wght.ttf
+│   │   ├── Fondamento-Italic.ttf
+│   │   ├── Fondamento-Regular.ttf
+│   │   ├── NotoSerif-VariableFont_wdth,wght.ttf
+│   │   └── fonts.scss
+│   ├── images/
+│   │   └── book-loader.png
+│   └── react.svg
+├── components/
+│   ├── BookCard.tsx
+│   ├── BookList.tsx
+│   ├── BookModal.tsx
+│   ├── CategoryHeader.tsx
+│   ├── CategoryList.tsx
+│   ├── CategoryShelf.tsx
+│   ├── CollectionView.tsx
+│   ├── EditorialArchive.tsx
+│   ├── EditorialArticle.tsx
+│   ├── EditorialHero.tsx
+│   ├── ErrorBoundary.tsx
+│   ├── Footer.tsx
+│   ├── Header.tsx
+│   ├── HeaderMenu.tsx
+│   ├── HomeShelves.tsx
+│   ├── Loader.tsx
+│   ├── SearchForm/
+│   │   ├── README.md
+│   │   └── SearchForm.tsx
+│   └── ui/
+│       ├── BackButton.tsx
+│       └── BookCover.tsx
+├── constants/
+│   └── editorialHero.ts
+├── hooks/
+│   ├── README.md
+│   └── store.ts
+├── scss/
+│   ├── common.blocks/
+│   │   ├── _book-modal.scss
+│   │   ├── _book-rows.scss
+│   │   ├── _books-list.scss
+│   │   ├── _category-list.scss
+│   │   ├── _category-shelf.scss
+│   │   ├── _category-showcase.scss
+│   │   ├── _editorial-archive.scss
+│   │   ├── _editorial-article.scss
+│   │   ├── _editorial-hero.scss
+│   │   ├── _footer.scss
+│   │   ├── _header.scss
+│   │   ├── _loader.scss
+│   │   ├── _logo-snow.scss
+│   │   └── _search-bar.scss
+│   └── styles.scss
+├── store/
+│   ├── index.ts
+│   └── search/
+│       ├── api.ts
+│       ├── index.ts
+│       ├── README.md
+│       ├── slice.ts
+│       ├── thunks.ts
+│       └── types.ts
+├── test/
+│   └── setup.ts
+├── types/
+│   └── api.ts
+├── utils/
+│   └── formatAuthorName.ts
+├── App.tsx
+├── main.tsx
+└── vite-env.d.ts
+```

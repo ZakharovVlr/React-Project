@@ -87,7 +87,8 @@ export const fetchHeroBooks = createAsyncThunk<
   {
     condition: (_, { getState }) => {
       const { search } = getState() as RootState;
-      return search.heroBooks.length === 0;
+      // Не запускаем повторно, если книги уже загружены или запрос прямо сейчас в полёте
+      return search.heroBooks.length === 0 && search.heroBooksStatus !== 'loading';
     },
   }
 );
@@ -100,8 +101,8 @@ export const fetchMoreBooks = createAsyncThunk<
   try {
     // Защита от Mixed Content: меняем http:// на https://, если сервер вернул http
     const secureUrl = nextUrl.replace(/^http:\/\//i, 'https://');
-
-    const response = await fetch(secureUrl);
+    // Прокидываем сигнал отмены, чтобы прерывать запрос при размонтировании или новом вызове
+    const response = await fetch(secureUrl, { signal: thunkAPI.signal });
 
     if (!response.ok) {
       return thunkAPI.rejectWithValue('Ошибка загрузки');
