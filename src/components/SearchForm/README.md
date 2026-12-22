@@ -1,25 +1,25 @@
 # SearchForm — компонент живого поиска с автодополнением
 
-Компонент отвечает за ввод поискового запроса, отображение выпадающего списка подсказок, отправку поиска в Redux и сброс фильтра.
+Компонент отвечает за ввод поискового запроса, отображение выпадающего списка подсказок, его сворачивание, отправку поиска в Redux и сброс фильтра.
 
 ---
 
 ## 1. Возможные вопросы на собеседовании по этому файлу
 
-1. **Зачем здесь два разных `setTimeout` (на 100 мс и 350 мс)? Что такое `debounce`?**
-   - _Ответ:_ `debounce` (дребезг) — это откладывание выполнения функции до тех пор, пока пользователь не сделает паузу в действиях. Короткий таймер (100 мс) нужен для быстрого появления подсказок при наборе текста, а более длинный (350 мс) — чтобы не отправлять тяжелый основной запрос на сервер после каждой нажатой буквы.
+1. **Зачем здесь два разных `setTimeout` (на 100 мс и 150 мс)? Что такое `debounce`?**
+   - _Ответ:_ `debounce` (дребезг) — это откладывание выполнения функции до тех пор, пока пользователь не сделает паузу в действиях. Короткий таймер (100 мс) нужен для быстрого появления подсказок при наборе текста, а таймер на 150 мс — чтобы не дёргать основной поиск на каждом символе.
 
 2. **Как решена проблема «гонки запросов» (Race Condition), когда ответ на старый запрос приходит позже нового?**
-   - _Ответ:_ Используется механизм отмены запросов через `AbortController`, встроенный в `createAsyncThunk`. В функции очистки `useEffect` вызывается `promise?.abort()`, который прерывает предыдущий незавершенный HTTP-запрос.
+   - _Ответ:_ Используется отмена через `AbortController` в `createAsyncThunk` (`promise?.abort()` в cleanup) плюс локальный флаг `cancelled`. В `.catch()` игнорируется `AbortError`, чтобы отменённый запрос не закрывал актуальный список.
 
 3. **Зачем нужен метод `.unwrap()` при вызове `dispatch(fetchSuggestions(...))`?**
-   - _Ответ:_ По умолчанию `dispatch` асинхронного thunk'а в Redux Toolkit всегда возвращает успешно разрешенный промис (даже если запрос упал с ошибкой). Метод `.unwrap()` извлекает реальный результат или выбрасывает ошибку, что позволяет управлять локальным UI-состоянием (`setIsOpen(true)`) через обычные `.then()` и `.catch()`.
+   - _Ответ:_ По умолчанию `dispatch` thunk'а в Redux Toolkit возвращает разрешённый промис даже при ошибке. `.unwrap()` позволяет обработать успех и ошибку в `.then()` / `.catch()` и управлять локальным `isOpen`.
 
-4. **Почему для закрытия выпадающего списка по клику снаружи используется `useRef` и событие `mousedown`, а не `click`?**
-   - _Ответ:_ `useRef` дает прямой доступ к DOM-узлу `<form>` без перерендеров. Событие `mousedown` срабатывает раньше, чем `click` или `blur` на инпуте, что исключает конфликты при клике по элементам внутри выпадающего списка.
+4. **Почему для закрытия выпадающего списка по клику снаружи используется `useRef` и событие `mousedown`, а по подсказкам — `onMouseDown` с `e.preventDefault()`?**
+   - _Ответ:_ `useRef` даёт доступ к DOM-узлу `<form>` без лишних ререндеров. `mousedown` срабатывает раньше `blur`/`click`, а `e.preventDefault()` на пунктах списка и кнопке сворачивания не даёт фокусу сбиваться при взаимодействии с выпадающим меню.
 
 5. **Зачем в `handleSubmit` и `handleReset` вызывать `e.preventDefault()`?**
-   - _Ответ:_ Чтобы отменить стандартное поведение браузера (перезагрузку страницы при отправке формы по Enter), так как в SPA вся логика поиска обрабатывается через состояние React и Redux.
+   - _Ответ:_ Чтобы отменить перезагрузку страницы при отправке или сбросе формы в SPA.
 
 ---
 
@@ -28,49 +28,45 @@
 ### Импорты и хуки состояния
 
 - `import { useEffect, useState, useRef } from 'react';` — стандартные хуки React для побочных эффектов, локального состояния и ссылки на DOM.
-- `useAppDispatch` / `useAppSelector` — типизированные хуки из `src/hooks/store.ts` для работы с хранилищем Redux.
-- `setSearchQuery`, `clearSuggestions`, `fetchSuggestions` — экшены и санки из модуля `src/store/search/index.ts`.
-- `const [inputValue, setInputValue] = useState(searchQuery);` — локальный стейт поля ввода. Нужен, чтобы буквы появлялись в инпуте мгновенно при нажатии клавиш, не дожидаясь задержки `debounce` перед отправкой в глобальный Redux.
+- `useAppDispatch` / `useAppSelector` — типизированные хуки из `src/hooks/store.ts`.
+- `setSearchQuery`, `clearSuggestions`, `fetchSuggestions`, `selectSearchQuery`, `selectSuggestions` — экшены, санки и селекторы из `src/store/search/index.ts`.
+- `const [inputValue, setInputValue] = useState(searchQuery);` — локальный стейт поля ввода для мгновенного отклика при печати.
 - `const [isOpen, setIsOpen] = useState<boolean>(false);` — управляет видимостью выпадающего списка подсказок.
-- `const formRef = useRef<HTMLFormElement>(null);` — ссылка на корневой тег `<form>` для проверки, был ли клик сделан внутри формы или снаружи.
+- `const formRef = useRef<HTMLFormElement>(null);` — ссылка на `<form>` для проверки клика снаружи.
 
 ### Эффекты (`useEffect`)
 
-1. **Эффект подсказок (строки 21–43):**
-   - `if (inputValue.trim().length < 1)` — если строка пустая или состоит из пробелов, очищаем подсказки в сторе (`clearSuggestions`), закрываем список и прерываем эффект.
-   - `let promise: { abort: () => void; unwrap: () => Promise<unknown> } | null = null;` — переменная для хранения ссылки на запущенный thunk.
-   - `setTimeout(..., 100)` — ждём 100 мс после последнего нажатия клавиши, затем диспатчим `fetchSuggestions(inputValue)`. При успехе (`.then`) открываем список (`setIsOpen(true)`), при ошибке или отмене (`.catch`) закрываем (`setIsOpen(false)`).
-   - `return () => { clearTimeout(timer); promise?.abort(); }` — функция очистки. Если пользователь ввел новую букву до истечения 100 мс — сбрасывается таймер. Если запрос уже ушел на сервер — он отменяется через `.abort()`.
+1. **Эффект подсказок:**
+   - При пустом `inputValue.trim()` очищает подсказки в сторе и закрывает список.
+   - Запускает `fetchSuggestions(inputValue)` через 100 мс, при успехе открывает список (если эффект не отменён), при ошибке (кроме `AbortError`) закрывает.
+   - В cleanup сбрасывает таймер, ставит `cancelled = true` и вызывает `abort()` у запущенного запроса.
 
-2. **Эффект клика снаружи (строки 45–56):**
-   - `formRef.current && !formRef.current.contains(event.target as Node)` — проверяет, что элемент, по которому кликнули (`event.target`), не лежит внутри формы. Если клик снаружи — закрываем выпадающий список.
-   - В `return` снимаем обработчик `document.removeEventListener`, чтобы избежать утечки памяти при размонтировании компонента.
+2. **Эффект клика снаружи:**
+   - По `mousedown` на `document` проверяет `formRef.current && !formRef.current.contains(event.target as Node)` и закрывает список.
+   - В cleanup снимает слушатель.
 
-3. **Эффект синхронизации (строки 58–60):**
-   - `setInputValue(searchQuery)` — обновляет локальный текст в инпуте, если глобальный `searchQuery` в Redux был сброшен извне (например, при клике на логотип или переходе в категорию).
-
-4. **Эффект основного поиска (строки 62–70):**
-   - `setTimeout(..., 350)` — если пользователь перестал печатать на 350 мс и текст изменился (`inputValue !== searchQuery`), отправляем новый запрос в глобальный стор через `dispatch(setSearchQuery(inputValue))`.
+3. **Эффект основного поиска:**
+   - Через 150 мс проверяет `inputValue !== searchQuery` и диспатчит `setSearchQuery(inputValue)`.
 
 ### Обработчики событий формы
 
-- `handleChange` — записывает текущее значение `e.target.value` в локальный стейт `inputValue`.
-- `handleSubmit` — срабатывает по нажатию `Enter`. Отменяет перезагрузку страницы (`e.preventDefault()`), сразу отправляет текст в Redux и закрывает подсказки.
-- `handleReset` — срабатывает при клике на кнопку очистки (`type='reset'`). Сбрасывает локальный инпут, глобальный `searchQuery`, список подсказок и закрывает выпадающий список.
+- `handleChange` — обновляет `inputValue`.
+- `handleSubmit` — отменяет отправку по умолчанию, диспатчит `setSearchQuery(inputValue)` и закрывает список.
+- `handleReset` — сбрасывает `inputValue`, `searchQuery`, `suggestions` и закрывает список.
 
 ### Разметка (JSX)
 
-- `<form ref={formRef} onSubmit={handleSubmit} onReset={handleReset}>` — связывает DOM-форму с `formRef` и навешивает обработчики отправки и сброса.
-- `<input ... autoComplete='off' onFocus={...} />` — отключает нативное браузерное автодополнение, чтобы оно не перекрывало кастомный список. При повторном фокусе (`onFocus`) открывает список, если подсказки уже загружены.
-- `{isOpen && suggestions.length > 0 && (...)}` — условный рендеринг выпадающего списка `<ul>`. При клике по пункту `<li>` подставляет название книги в инпут, запускает поиск и закрывает список.
-- `{inputValue && (<button type='reset'>✕</button>)}` — кнопка очистки рендерится только при наличии текста в поле.
+- `<form ref={formRef} className='search-bar' onSubmit={handleSubmit} onReset={handleReset}>` — корневая форма поиска.
+- `<input ... autoComplete='off' onFocus={...} />` — отключает автодополнение браузера; при фокусе открывает список, если в сторе уже есть подсказки.
+- `{isOpen && suggestions.length > 0 && (...)}` — рендерит `ul.search-bar__suggestions` с элементами `li.search-bar__suggestion-item` (выбор по `onMouseDown` с `e.preventDefault()`) и нижней кнопкой сворачивания `▴` (`li.search-bar__suggestions-footer` → `button.search-bar__toggle-btn`).
+- `{inputValue && (<button type='reset' className='search-bar__clear-btn'>✕</button>)}` — кнопка полного сброса поиска.
 
 ---
 
 ## 3. Связанные файлы
 
-- **`src/components/Header.tsx`** — родительский компонент, в котором рендерится `SearchForm`.
-- **`src/store/search/index.ts` (и `slice.ts` / `thunks.ts`)** — модуль Redux, откуда `SearchForm` читает `searchQuery` и `suggestions` и куда отправляет `setSearchQuery`, `clearSuggestions` и `fetchSuggestions`.
-- **`src/hooks/store.ts`** — предоставляет типизированные хуки `useAppDispatch` и `useAppSelector`.
-- **`src/App.tsx`** — отслеживает изменение `state.search.searchQuery` и автоматически запускает `dispatch(fetchBooks())` для обновления основного списка книг на странице.
-- **`src/scss/_search-bar.scss`** — стили поисковой строки, выпадающего списка подсказок и кнопки очистки.
+- **`src/components/Header.tsx`** — родительский компонент, рендерящий `SearchForm`.
+- **`src/store/search/index.ts` (и `slice.ts` / `thunks.ts`)** — модуль Redux (`searchQuery`, `suggestions`, `setSearchQuery`, `clearSuggestions`, `fetchSuggestions`).
+- **`src/hooks/store.ts`** — типизированные хуки `useAppDispatch` и `useAppSelector`.
+- **`src/App.tsx`** — реагирует на изменение `searchQuery` и запускает загрузку основного списка книг.
+- **`src/scss/common.blocks/search-bar.scss`** — стили формы, списка подсказок, футера со стрелкой и кнопки очистки.

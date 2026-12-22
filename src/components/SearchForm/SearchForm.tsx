@@ -1,4 +1,5 @@
 // src/components/SearchForm.tsx
+
 import { useEffect, useState, useRef } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../../hooks/store';
@@ -27,19 +28,28 @@ export default function SearchForm(): ReactElement {
       return;
     }
 
-    let promise: { abort: () => void; unwrap: () => Promise<unknown> } | null = null;
+    let cancelled = false;
+    let promise: ReturnType<typeof dispatch> | null = null;
 
     const timer = setTimeout(() => {
-      promise = dispatch(fetchSuggestions(inputValue));
-      promise
+      const req = dispatch(fetchSuggestions(inputValue));
+      promise = req as unknown as ReturnType<typeof dispatch>;
+      req
         .unwrap()
-        .then(() => setIsOpen(true))
-        .catch(() => setIsOpen(false));
+        .then(() => {
+          if (!cancelled) setIsOpen(true);
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          const isAbort = err instanceof Error && err.name === 'AbortError';
+          if (!isAbort) setIsOpen(false);
+        });
     }, 100);
 
     return (): void => {
+      cancelled = true;
       clearTimeout(timer);
-      promise?.abort();
+      (promise as { abort?: () => void } | null)?.abort?.();
     };
   }, [inputValue, dispatch]);
 
@@ -57,15 +67,11 @@ export default function SearchForm(): ReactElement {
   }, []);
 
   useEffect(() => {
-    setInputValue(searchQuery);
-  }, [searchQuery]);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       if (inputValue !== searchQuery) {
         dispatch(setSearchQuery(inputValue));
       }
-    }, 350);
+    }, 150);
 
     return (): void => clearTimeout(timer);
   }, [inputValue, searchQuery, dispatch]);
@@ -112,7 +118,8 @@ export default function SearchForm(): ReactElement {
             <li
               key={book.id}
               className='search-bar__suggestion-item'
-              onClick={() => {
+              onMouseDown={(e) => {
+                e.preventDefault();
                 setInputValue(book.title);
                 dispatch(setSearchQuery(book.title));
                 setIsOpen(false);
@@ -126,6 +133,27 @@ export default function SearchForm(): ReactElement {
               )}
             </li>
           ))}
+          <li className='search-bar__suggestions-footer'>
+            <button
+              type='button'
+              className='search-bar__toggle-btn'
+              aria-expanded={isOpen}
+              aria-label='Скрыть подсказки'
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setIsOpen(false)}
+            >
+              <svg
+                xmlns='http://www.w3.org/2000/svg'
+                viewBox='0 0 24 24'
+                height='24px'
+                width='24px'
+                fill='currentColor'
+                aria-hidden='true'
+              >
+                <path d='M6.4,13.4L5,12l7-7l7,7l-1.4,1.4L12,7.82L6.4,13.4Z' />
+              </svg>
+            </button>
+          </li>
         </ul>
       )}
 

@@ -12,6 +12,6 @@ export const store = configureStore({
   },
 });
 
-// Экспортируем типы для хуков Яндекса
+// Экспортируем типы для хуков
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

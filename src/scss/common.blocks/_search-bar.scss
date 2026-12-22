@@ -31,7 +31,7 @@
 
   &__clear-btn {
     position: absolute;
-    top: 50%; // [ДОБАВЛЕНО] Центрируем строго по вертикали
+    top: 50%;
     right: 12px;
     display: flex;
     justify-content: center;
@@ -40,15 +40,13 @@
     height: 28px;
     padding: 0;
     color: var(--color-text-muted);
-    font-size: 24px; // [ДОБАВЛЕНО] Размер символа ✕
+    font-size: 24px;
     line-height: 1;
-    background: var(
-      --color-surface
-    ); // [ДОБАВЛЕНО] Лёгкий тёмный фон вместо белого квадрата
-    border: none; // [ДОБАВЛЕНО] Тонкая рамка в стиле карточек и категорий
+    background: var(--color-surface);
+    border: none;
     border-radius: 50%;
     cursor: pointer;
-    transform: translateY(-50%); // [ДОБАВЛЕНО] Точная коррекция центра
+    transform: translateY(-50%);
     transition:
       color 0.2s,
       background-color 0.2s,
@@ -69,7 +67,7 @@
     left: 0;
     z-index: 100;
     margin: 0;
-    padding: 6px 0;
+    padding: 6px 0 2px;
     overflow: hidden;
     font-family: var(--font-serif);
     list-style: none;
@@ -109,5 +107,33 @@
     line-height: 1.2;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  &__suggestions-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__toggle-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--color-accent-border);
+    }
   }
 }

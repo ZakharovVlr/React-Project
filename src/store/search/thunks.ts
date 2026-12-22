@@ -174,33 +174,21 @@ export const fetchMainPageSections = createAsyncThunk<
 
 export const fetchSuggestions = createAsyncThunk<
   Book[],
-  string, // введённый пользователем текст
+  string,
   { rejectValue: string }
 >('search/fetchSuggestions', async (query, thunkAPI) => {
   const trimmed = query.trim();
   if (trimmed.length < 1) return [];
 
   try {
-    const response = await fetch(
-      `${BASE_URL}/books/?search=${encodeURIComponent(trimmed)}`,
-      {
-        signal: thunkAPI.signal,
-      }
-    );
+    const url = `${BASE_URL}/books/suggest/?q=${encodeURIComponent(trimmed)}&limit=7`;
+    const response = await fetch(url, { signal: thunkAPI.signal });
 
     if (!response.ok) {
       return thunkAPI.rejectWithValue('Не удалось загрузить подсказки');
     }
 
-    const data = (await response.json()) as APIResponse;
-    const q = trimmed.toLowerCase();
-    // Оставляем только книги, у которых название или автор начинается с запроса
-    const filtered = data.results.filter(
-      (book) =>
-        book.title.toLowerCase().startsWith(q) ||
-        book.authors.some((author) => author.name.toLowerCase().startsWith(q))
-    );
-    return filtered.slice(0, 7);
+    return (await response.json()) as Book[];
   } catch (error) {
     return handleThunkError(error, thunkAPI, 'Сбой сети при загрузке подсказок');
   }
