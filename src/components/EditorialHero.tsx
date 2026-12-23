@@ -29,10 +29,7 @@ export default function EditorialHero({
       new Set(EDITORIAL_COLLECTIONS.flatMap((collection) => collection.bookIds))
     );
 
-    const promise = dispatch(fetchHeroBooks(allIds));
-    return (): void => {
-      promise.abort();
-    };
+    void dispatch(fetchHeroBooks(allIds));
   }, [dispatch]);
 
   const handleOpenCollection = (collectionId: string): void => {
