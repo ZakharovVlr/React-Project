@@ -20,6 +20,7 @@ export default function SearchForm(): ReactElement {
   const [inputValue, setInputValue] = useState(searchQuery);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const isTypingRef = useRef(false);
 
   useEffect(() => {
     if (inputValue.trim().length < 1) {
@@ -27,6 +28,8 @@ export default function SearchForm(): ReactElement {
       setIsOpen(false);
       return;
     }
+
+    if (!isTypingRef.current) return;
 
     let cancelled = false;
     let promise: ReturnType<typeof dispatch> | null = null;
@@ -37,7 +40,7 @@ export default function SearchForm(): ReactElement {
       req
         .unwrap()
         .then(() => {
-          if (!cancelled) setIsOpen(true);
+          if (!cancelled && isTypingRef.current) setIsOpen(true);
         })
         .catch((err: unknown) => {
           if (cancelled) return;
@@ -77,10 +80,12 @@ export default function SearchForm(): ReactElement {
   }, [inputValue, searchQuery, dispatch]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    isTypingRef.current = true;
     setInputValue(e.target.value);
   };
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
+    isTypingRef.current = false;
     e.preventDefault();
     dispatch(setSearchQuery(inputValue));
     setIsOpen(false);
@@ -120,6 +125,8 @@ export default function SearchForm(): ReactElement {
               className='search-bar__suggestion-item'
               onMouseDown={(e) => {
                 e.preventDefault();
+                isTypingRef.current = false;
+                dispatch(clearSuggestions());
                 setInputValue(book.title);
                 dispatch(setSearchQuery(book.title));
                 setIsOpen(false);

@@ -2,22 +2,19 @@
 
 Веб-каталог книг поверх кастомного бэкенда на базе Gutendex (React 19, TypeScript, Redux Toolkit, SCSS, Vite). Проект сделан с акцентом на живой поиск с автодополнением, отмену гонок запросов, кэширование в сторе и редакторские подборки.
 
-> Скриншоты ниже можно положить в репозиторий (например, в `docs/` или `public/`) и при необходимости заменить пути на актуальные ссылки деплоя.
-
 ![Главная страница Colbook](public/readImages/home.png)
-![Выпадающий список подсказок поиска](docs/suggestions.png)
 
 ## Скрипты
 
-npm run dev # Запуск dev-сервера Vite
-npm run build # Проверка типов (tsc -b) и продакшен-сборка
-npm run preview # Предпросмотр сборки
-npm run test # Запуск тестов (Vitest)
-npm run lint # Stylelint + ESLint + Prettier
-npm run eslint # Автофикс ESLint
-npm run stylelint # Автофикс Stylelint
-npm run prettier # Форматирование Prettier
-npm run commit # Интерактивный коммит через Commitizen
+- npm run dev # Запуск dev-сервера Vite
+- npm run build # Проверка типов (tsc -b) и продакшен-сборка
+- npm run preview # Предпросмотр сборки
+- npm run test # Запуск тестов (Vitest)
+- npm run lint # Stylelint + ESLint + Prettier
+- npm run eslint # Автофикс ESLint
+- npm run stylelint # Автофикс Stylelint
+- npm run prettier # Форматирование Prettier
+- npm run commit # Интерактивный коммит через Commitizen
 
 ## Ключевые возможности и архитектура
 
