@@ -105,7 +105,6 @@ src/
 │   ├── index.ts
 │   └── search/
 │       ├── api.ts
-│       ├── index.ts
 │       ├── README.md
 │       ├── slice.ts
 │       ├── thunks.ts
