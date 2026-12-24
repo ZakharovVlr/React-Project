@@ -76,11 +76,6 @@ export default function Header(): ReactElement {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <div
-        className={`header__overlay ${isMenuOpen ? 'header__overlay--open' : ''}`}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden='true'
-      />
     </header>
   );
 }

@@ -8,7 +8,6 @@
 @use 'common.blocks/_category-showcase';
 @use 'common.blocks/_loader';
 @use 'common.blocks/_books-list';
-@use 'common.blocks/_book-rows';
 @use 'common.blocks/_book-modal';
 @use 'common.blocks/_category-shelf';
 @use 'common.blocks/_editorial-hero';
@@ -70,14 +69,6 @@ body {
       padding-top: 10px;
     }
   }
-}
-
-.app-wrapper {
-  display: flex;
-  flex-direction: column;
-
-  // или твой основной класс обертки в App.tsx
-  min-height: 100vh;
 }
 
 .error-message {
