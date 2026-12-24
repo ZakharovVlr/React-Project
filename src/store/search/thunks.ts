@@ -194,3 +194,22 @@ export const fetchSuggestions = createAsyncThunk<
     return handleThunkError(error, thunkAPI, 'Сбой сети при загрузке подсказок');
   }
 });
+
+export const fetchBookById = createAsyncThunk<Book, number, { rejectValue: string }>(
+  'search/fetchBookById',
+  async (bookId, thunkAPI) => {
+    try {
+      const response = await fetch(`${BASE_URL}/books/${bookId}/`, {
+        signal: thunkAPI.signal,
+      });
+
+      if (!response.ok) {
+        return thunkAPI.rejectWithValue('Книга не найдена');
+      }
+
+      return (await response.json()) as Book;
+    } catch (error) {
+      return handleThunkError(error, thunkAPI, 'Ошибка сети при загрузке книги');
+    }
+  }
+);

@@ -1,5 +1,15 @@
 /* src/components/HeaderMenu.tsx */
-import { FaGithub, FaInfoCircle, FaBug, FaMoon, FaSun, FaGlobe } from 'react-icons/fa';
+import {
+  FaBookOpen,
+  FaBug,
+  FaGithub,
+  FaGlobe,
+  FaHome,
+  FaInfoCircle,
+  FaMoon,
+  FaSun,
+} from 'react-icons/fa';
+import { NavLink } from 'react-router-dom';
 
 import type { ReactElement } from 'react';
 
@@ -16,15 +26,18 @@ export default function HeaderMenu({
   theme,
   onToggleTheme,
 }: HeaderMenuProps): ReactElement {
+  const getNavLinkClass = ({ isActive }: { isActive: boolean }): string =>
+    `header__menu-btn${isActive ? ' header__menu-btn--active' : ''}`;
+
   return (
     <>
       <nav className={`header__menu ${isOpen ? 'header__menu--open' : ''}`}>
         <div className='header__menu-top'>
           <button
-            type='button'
-            className='header__close-button'
             aria-label='Закрыть меню'
+            className='header__close-button'
             onClick={onClose}
+            type='button'
           >
             <span />
             <span />
@@ -33,28 +46,42 @@ export default function HeaderMenu({
 
         <ul className='header__menu-list'>
           <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
+            <NavLink className={getNavLinkClass} end onClick={onClose} to='/'>
+              <FaHome size={24} />
+              <span>Главная</span>
+            </NavLink>
+          </li>
+
+          <li className='header__menu-item'>
+            <NavLink className={getNavLinkClass} onClick={onClose} to='/archive'>
+              <FaBookOpen size={24} />
+              <span>Архив подборок</span>
+            </NavLink>
+          </li>
+
+          <li className='header__menu-item'>
+            <button className='header__menu-btn' type='button'>
               <FaInfoCircle size={24} />
               <span>О проекте</span>
             </button>
           </li>
 
           <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
+            <button className='header__menu-btn' type='button'>
               <FaBug size={24} />
               <span>Сообщить об ошибке</span>
             </button>
           </li>
 
           <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn' onClick={onToggleTheme}>
+            <button className='header__menu-btn' onClick={onToggleTheme} type='button'>
               {theme === 'dark' ? <FaSun size={24} /> : <FaMoon size={24} />}
               <span>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</span>
             </button>
           </li>
 
           <li className='header__menu-item'>
-            <button type='button' className='header__menu-btn'>
+            <button className='header__menu-btn' type='button'>
               <FaGlobe size={24} />
               <span>Язык</span>
             </button>
@@ -62,10 +89,10 @@ export default function HeaderMenu({
 
           <li className='header__menu-item'>
             <a
-              href='https://github.com/ZakharovVlr/React-Project'
-              target='_blank'
-              rel='noreferrer'
               aria-label='Исходный код на GitHub'
+              href='https://github.com/ZakharovVlr/React-Project'
+              rel='noreferrer'
+              target='_blank'
             >
               <FaGithub size={24} />
             </a>
@@ -76,9 +103,9 @@ export default function HeaderMenu({
       </nav>
 
       <div
+        aria-hidden='true'
         className={`header__overlay ${isOpen ? 'header__overlay--open' : ''}`}
         onClick={onClose}
-        aria-hidden='true'
       />
     </>
   );

@@ -1,7 +1,6 @@
-/*
- src/App.tsx
-*/
+// src/App.tsx
 import { useEffect, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import BookList from './components/BookList';
 import BookModal from './components/BookModal';
@@ -11,28 +10,66 @@ import EditorialArchive from './components/EditorialArchive';
 import EditorialArticle from './components/EditorialArticle';
 import EditorialHero from './components/EditorialHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import Footer from './components/Footer';
-import Header from './components/Header';
 import HomeShelves from './components/HomeShelves';
 import Loader from './components/Loader';
+import Layout from './components/PagesSite/Layout';
+import NotFoundPage from './components/PagesSite/NotFoundPage';
 import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
-// Импортируем селекторы
 import {
-  setActiveCollectionId,
-  selectLoadingStatus,
-  selectError,
-  selectSearchQuery,
-  selectLanguage,
-  selectTopic,
   selectActiveCollectionId,
+  selectError,
+  selectLanguage,
+  selectLoadingStatus,
+  selectSearchQuery,
+  selectTopic,
+  setActiveCollectionId,
+  setTopic,
 } from './store/search/slice';
 import { fetchBooks } from './store/search/thunks';
 
 import type { ReactElement } from 'react';
+import type { Location } from 'react-router-dom';
+
+// Отдельный экран категории для динамического маршрута /category/:topic
+function CategoryPage(): ReactElement {
+  // Извлекаем параметр :topic из URL (useParams автоматически декодирует %20 обратно в пробелы)
+  const { topic: routeTopic = '' } = useParams<{ topic: string }>();
+  const dispatch = useAppDispatch();
+
+  const status = useAppSelector(selectLoadingStatus);
+  const error = useAppSelector(selectError);
+  const storeTopic = useAppSelector(selectTopic);
+
+  // Синхронизируем тему из URL с Redux: нужно при прямом переходе по ссылке или обновлении страницы (F5)
+  useEffect(() => {
+    if (routeTopic && storeTopic !== routeTopic) {
+      dispatch(setTopic(routeTopic));
+    }
+  }, [routeTopic, storeTopic, dispatch]);
+
+  return (
+    <>
+      <SearchForm />
+      <CategoryHeader />
+      {status === 'loading' && <Loader />}
+      {status === 'failed' && <div className='error-message'>{error}</div>}
+      <ErrorBoundary>
+        <BookList />
+      </ErrorBoundary>
+    </>
+  );
+}
 
 export default function App(): ReactElement {
+  const navigate = useNavigate();
+  // Получаем текущий объект адреса, чтобы отслеживать возврат на главную страницу ('/')
+  const location = useLocation();
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+
+  // Извлекаем сохранённый фоновый маршрут, если пользователь открыл модальное окно книги поверх страницы
+  const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)
+    ?.backgroundLocation;
 
   const status = useAppSelector(selectLoadingStatus);
   const error = useAppSelector(selectError);
@@ -42,7 +79,13 @@ export default function App(): ReactElement {
   const activeCollectionId = useAppSelector(selectActiveCollectionId);
   const dispatch = useAppDispatch();
 
-  // Если пользователь начал поиск или выбрал категорию, закрываем архив
+  // Очищаем выбранную категорию в Redux при возврате на '/' (по клику на «Главная» или стрелке «Назад» в браузере)
+  useEffect(() => {
+    if (location.pathname === '/' && topic) {
+      dispatch(setTopic(''));
+    }
+  }, [location.pathname, topic, dispatch]);
+
   const effectiveArchiveOpen = isArchiveOpen && !searchQuery && !topic;
   const isHomeView =
     !searchQuery && !topic && !activeCollectionId && !effectiveArchiveOpen;
@@ -75,43 +118,96 @@ export default function App(): ReactElement {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  return (
-    <div className='page'>
-      <Header />
-      <main className='page__content'>
-        {!activeCollectionId && !effectiveArchiveOpen && <SearchForm />}
-        {!topic && !activeCollectionId && !effectiveArchiveOpen && <CategoryList />}
+  const mainContent = (
+    <>
+      {!activeCollectionId && !effectiveArchiveOpen && <SearchForm />}
+      {!topic && !activeCollectionId && !effectiveArchiveOpen && <CategoryList />}
 
-        {isHomeView ? (
-          <ErrorBoundary>
-            <>
-              <EditorialHero onOpenArchive={handleOpenArchive} />
-              <HomeShelves />
-            </>
-          </ErrorBoundary>
-        ) : activeCollectionId ? (
-          <ErrorBoundary>
-            <EditorialArticle />
-          </ErrorBoundary>
-        ) : effectiveArchiveOpen ? (
-          <ErrorBoundary>
-            <EditorialArchive onClose={handleCloseArchive} />
-          </ErrorBoundary>
-        ) : (
+      {isHomeView ? (
+        <ErrorBoundary>
           <>
-            <CategoryHeader />
-            {status === 'loading' && <Loader />}
-            {status === 'failed' && <div className='error-message'>{error}</div>}
-            <ErrorBoundary>
-              <BookList />
-            </ErrorBoundary>
+            <EditorialHero onOpenArchive={handleOpenArchive} />
+            <HomeShelves />
           </>
-        )}
-      </main>
-      <ErrorBoundary>
-        <BookModal />
-      </ErrorBoundary>
-      <Footer />
-    </div>
+        </ErrorBoundary>
+      ) : activeCollectionId ? (
+        <ErrorBoundary>
+          <EditorialArticle />
+        </ErrorBoundary>
+      ) : effectiveArchiveOpen ? (
+        <ErrorBoundary>
+          <EditorialArchive onClose={handleCloseArchive} />
+        </ErrorBoundary>
+      ) : (
+        <>
+          <CategoryHeader />
+          {status === 'loading' && <Loader />}
+          {status === 'failed' && <div className='error-message'>{error}</div>}
+          <ErrorBoundary>
+            <BookList />
+          </ErrorBoundary>
+        </>
+      )}
+    </>
+  );
+
+  // Программный возврат на главную со страницы /archive по кнопке «Назад к библиотеке»
+  const handleCloseArchiveRoute = (): void => {
+    dispatch(setActiveCollectionId(null));
+    void navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <>
+      {/* Основной диспетчер маршрутов: при открытой модалке рендерит backgroundLocation, чтобы фон не пропадал */}
+      <Routes location={backgroundLocation ?? location}>
+        <Route path='/' element={<Layout />}>
+          <Route index element={mainContent} />
+          <Route path='category/:topic' element={<CategoryPage />} />
+          <Route
+            path='archive'
+            element={
+              <ErrorBoundary>
+                <EditorialArchive onClose={handleCloseArchiveRoute} />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path='article/:articleId'
+            element={
+              <ErrorBoundary>
+                <EditorialArticle />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path='book/:bookId'
+            element={
+              <ErrorBoundary>
+                <BookModal />
+              </ErrorBoundary>
+            }
+          />
+        </Route>
+
+        {/* Вынесли за пределы Layout, чтобы страница 404 рендерилась без Header и Footer */}
+        <Route path='*' element={<NotFoundPage />} />
+      </Routes>
+
+      {/* Второй диспетчер маршрутов: рендерит модальное окно поверх фоновой страницы при клике с сайта */}
+      {backgroundLocation && (
+        <Routes>
+          <Route
+            path='/book/:bookId'
+            element={
+              <ErrorBoundary>
+                <BookModal />
+              </ErrorBoundary>
+            }
+          />
+        </Routes>
+      )}
+    </>
   );
 }

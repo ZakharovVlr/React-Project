@@ -4,9 +4,10 @@
 */
 }
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { selectTopic, setTopic } from '../store/search/slice';
+import { useAppSelector } from '../hooks/store';
+import { selectTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
 
@@ -40,12 +41,18 @@ const categories: { label: string; topic: string }[] = [
 ];
 
 export default function CategoryList(): ReactElement {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const activeTopic = useAppSelector(selectTopic);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleClick = (topic: string): void => {
-    dispatch(setTopic(activeTopic === topic ? '' : topic));
+    // Повторный клик по активной категории возвращает на главную страницу
+    if (activeTopic === topic) {
+      void navigate('/');
+      return;
+    }
+    // Кодируем пробелы и спецсимволы (например, 'science fiction' -> 'science%20fiction')
+    void navigate(`/category/${encodeURIComponent(topic)}`);
   };
 
   return (

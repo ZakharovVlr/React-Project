@@ -1,38 +1,62 @@
+// src/components/EditorialArticle.tsx
+import { useEffect } from 'react';
+import { Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
+
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 import {
-  setActiveBook,
-  setActiveCollectionId,
   selectActiveCollectionId,
   selectHeroBooks,
+  setActiveBook,
+  setActiveCollectionId,
 } from '../store/search/slice';
+import { fetchHeroBooks } from '../store/search/thunks';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BackButton from './ui/BackButton';
 import BookCover from './ui/BookCover';
 
 import type { ReactElement } from 'react';
 
-export default function EditorialArticle(): ReactElement | null {
+export default function EditorialArticle(): ReactElement {
+  const { articleId } = useParams<{ articleId: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
+
   const activeCollectionId = useAppSelector(selectActiveCollectionId);
   const heroBooks = useAppSelector(selectHeroBooks);
 
-  if (!activeCollectionId) return null;
+  useEffect(() => {
+    if (heroBooks.length > 0) return;
 
-  const collection = EDITORIAL_COLLECTIONS.find(
-    (item) => item.id === activeCollectionId
-  );
+    const allIds = Array.from(
+      new Set(EDITORIAL_COLLECTIONS.flatMap((item) => item.bookIds))
+    );
+    void dispatch(fetchHeroBooks(allIds));
+  }, [heroBooks.length, dispatch]);
 
-  if (!collection) return null;
+  const collectionId = articleId ?? activeCollectionId;
+  const collection = EDITORIAL_COLLECTIONS.find((item) => item.id === collectionId);
 
-  // Сохраняем порядок книг из конфига подборки
+  if (!collection) {
+    return <Navigate to='/archive' replace />;
+  }
+
   const collectionBooks = collection.bookIds
     .map((id) => heroBooks.find((book) => book.id === id))
     .filter((book): book is NonNullable<typeof book> => Boolean(book));
 
   const handleBack = (): void => {
     dispatch(setActiveCollectionId(null));
+    void navigate('/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenBook = (book: (typeof collectionBooks)[number]): void => {
+    dispatch(setActiveBook(book));
+    void navigate(`/book/${book.id}`, {
+      state: { backgroundLocation: location },
+    });
   };
 
   return (
@@ -79,7 +103,7 @@ export default function EditorialArticle(): ReactElement | null {
             <section key={book.id} className='editorial-article__book'>
               <div
                 className='editorial-article__book-cover-wrap'
-                onClick={() => dispatch(setActiveBook(book))}
+                onClick={() => handleOpenBook(book)}
               >
                 <BookCover
                   src={coverUrl}
@@ -94,7 +118,7 @@ export default function EditorialArticle(): ReactElement | null {
                 <button
                   type='button'
                   className='editorial-article__book-title-btn'
-                  onClick={() => dispatch(setActiveBook(book))}
+                  onClick={() => handleOpenBook(book)}
                 >
                   {book.title}
                 </button>
@@ -106,7 +130,7 @@ export default function EditorialArticle(): ReactElement | null {
               <button
                 type='button'
                 className='editorial-article__read-link'
-                onClick={() => dispatch(setActiveBook(book))}
+                onClick={() => handleOpenBook(book)}
               >
                 Открыть книгу →
               </button>

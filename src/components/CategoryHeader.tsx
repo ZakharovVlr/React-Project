@@ -3,9 +3,10 @@
    src/components/CategoryHeader.tsx
 */
 }
+import { useNavigate } from 'react-router-dom';
 
-import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { selectTopic, setTopic } from '../store/search/slice';
+import { useAppSelector } from '../hooks/store';
+import { selectTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
 
@@ -40,7 +41,7 @@ const TOPIC_LABELS: Record<string, string> = {
 };
 
 export default function CategoryHeader(): ReactElement | null {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const topic = useAppSelector(selectTopic);
 
   if (!topic) {
@@ -55,7 +56,9 @@ export default function CategoryHeader(): ReactElement | null {
         <button
           type='button'
           className='category-showcase__back-btn'
-          onClick={() => dispatch(setTopic(''))}
+          onClick={() => {
+            void navigate('/');
+          }}
         >
           Главная
         </button>

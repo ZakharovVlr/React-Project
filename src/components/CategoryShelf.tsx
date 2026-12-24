@@ -1,8 +1,7 @@
 //src/components/CategoryShelf.tsx
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { useAppDispatch } from '../hooks/store';
-import { setTopic } from '../store/search/slice';
 import BookCard from './BookCard';
 
 import type { Book } from '../types/api';
@@ -30,7 +29,7 @@ export default function CategoryShelf({
   topicKey,
   books,
 }: CategoryShelfProps): ReactElement | null {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -77,7 +76,8 @@ export default function CategoryShelf({
   };
 
   const handleViewAll = (): void => {
-    dispatch(setTopic(topicKey));
+    // Переходим на страницу выбранной полки по её ключу и плавно прокручиваем вверх
+    void navigate(`/category/${encodeURIComponent(topicKey)}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

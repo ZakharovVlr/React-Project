@@ -7,6 +7,7 @@ import {
   fetchMoreBooks,
   fetchMainPageSections,
   fetchSuggestions,
+  fetchBookById,
 } from './thunks';
 import { initialState } from './types';
 
@@ -148,6 +149,9 @@ export const bookSlice = createSlice({
         if (action.meta.aborted) return;
         state.suggestionsStatus = 'failed';
         state.suggestions = [];
+      })
+      .addCase(fetchBookById.fulfilled, (state, action) => {
+        state.activeBook = action.payload;
       });
   },
 });

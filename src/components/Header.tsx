@@ -1,11 +1,16 @@
 /* src/components/Header.tsx */
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
+import { useAppDispatch } from '../hooks/store';
+import { setActiveCollectionId, setSearchQuery, setTopic } from '../store/search/slice';
 import HeaderMenu from './HeaderMenu';
 
 import type { ReactElement } from 'react';
 
 export default function Header(): ReactElement {
+  const dispatch = useAppDispatch();
+
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('colbook-theme');
     return saved === 'light' ? 'light' : 'dark';
@@ -40,6 +45,12 @@ export default function Header(): ReactElement {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const handleLogoClick = (): void => {
+    dispatch(setSearchQuery(''));
+    dispatch(setTopic(''));
+    dispatch(setActiveCollectionId(null));
+  };
+
   return (
     <header className='header'>
       <div className='header__logo-wrap'>
@@ -56,7 +67,9 @@ export default function Header(): ReactElement {
           <span />
         </div>
 
-        <span className='header__logo'>Colbook</span>
+        <Link to='/' className='header__logo' onClick={handleLogoClick}>
+          Colbook
+        </Link>
       </div>
 
       <button
