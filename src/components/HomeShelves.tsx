@@ -4,11 +4,11 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 //экспортируем селекторы
 import {
-  fetchMainPageSections,
   selectMainSections,
   selectMainSectionsStatus,
   selectMainSectionsError,
-} from '../store/search/index';
+} from '../store/search/slice';
+import { fetchMainPageSections } from '../store/search/thunks';
 import CategoryShelf from './CategoryShelf';
 import Loader from './Loader';
 

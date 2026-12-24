@@ -29,7 +29,7 @@
 
 - `import { useEffect, useState, useRef } from 'react';` — стандартные хуки React для побочных эффектов, локального состояния и ссылки на DOM.
 - `useAppDispatch` / `useAppSelector` — типизированные хуки из `src/hooks/store.ts`.
-- `setSearchQuery`, `clearSuggestions`, `fetchSuggestions`, `selectSearchQuery`, `selectSuggestions` — экшены, санки и селекторы из `src/store/search/index.ts`.
+- `setSearchQuery`, `clearSuggestions`, `selectSearchQuery`, `selectSuggestions` — экшены и селекторы из `src/store/search/slice.ts`, а `fetchSuggestions` — санка из `src/store/search/thunks.ts`.
 - `const [inputValue, setInputValue] = useState(searchQuery);` — локальный стейт поля ввода для мгновенного отклика при печати.
 - `const [isOpen, setIsOpen] = useState<boolean>(false);` — управляет видимостью выпадающего списка подсказок.
 - `const formRef = useRef<HTMLFormElement>(null);` — ссылка на `<form>` для проверки клика снаружи.
@@ -66,7 +66,8 @@
 ## 3. Связанные файлы
 
 - **`src/components/Header.tsx`** — родительский компонент, рендерящий `SearchForm`.
-- **`src/store/search/index.ts` (и `slice.ts` / `thunks.ts`)** — модуль Redux (`searchQuery`, `suggestions`, `setSearchQuery`, `clearSuggestions`, `fetchSuggestions`).
+- **`src/store/search/slice.ts`** — состояние поиска (`searchQuery`, `suggestions`), экшены (`setSearchQuery`, `clearSuggestions`) и селекторы (`selectSearchQuery`, `selectSuggestions`).
+- **`src/store/search/thunks.ts`** — асинхронный запрос подсказок (`fetchSuggestions`).
 - **`src/hooks/store.ts`** — типизированные хуки `useAppDispatch` и `useAppSelector`.
 - **`src/App.tsx`** — реагирует на изменение `searchQuery` и запускает загрузку основного списка книг.
 - **`src/scss/common.blocks/search-bar.scss`** — стили формы, списка подсказок, футера со стрелкой и кнопки очистки.

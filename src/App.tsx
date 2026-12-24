@@ -19,7 +19,6 @@ import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
 // Импортируем селекторы
 import {
-  fetchBooks,
   setActiveCollectionId,
   selectLoadingStatus,
   selectError,
@@ -27,7 +26,8 @@ import {
   selectLanguage,
   selectTopic,
   selectActiveCollectionId,
-} from './store/search/index';
+} from './store/search/slice';
+import { fetchBooks } from './store/search/thunks';
 
 import type { ReactElement } from 'react';
 

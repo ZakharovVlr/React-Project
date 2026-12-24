@@ -6,10 +6,10 @@ import { useAppDispatch, useAppSelector } from '../../hooks/store';
 import {
   setSearchQuery,
   clearSuggestions,
-  fetchSuggestions,
   selectSearchQuery,
   selectSuggestions,
-} from '../../store/search/index';
+} from '../../store/search/slice';
+import { fetchSuggestions } from '../../store/search/thunks';
 
 import type { ReactElement, SubmitEvent, SyntheticEvent, ChangeEvent } from 'react';
 

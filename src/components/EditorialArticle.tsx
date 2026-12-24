@@ -5,7 +5,7 @@ import {
   setActiveCollectionId,
   selectActiveCollectionId,
   selectHeroBooks,
-} from '../store/search/index';
+} from '../store/search/slice';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BackButton from './ui/BackButton';
 import BookCover from './ui/BookCover';

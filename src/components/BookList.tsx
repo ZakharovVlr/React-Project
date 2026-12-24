@@ -8,13 +8,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
 //экспортируем селекторы
 import {
-  fetchMoreBooks,
   selectBooks,
   selectLoadingStatus,
   selectNextUrl,
   selectIsLoadingMore,
   selectTotalCount,
-} from '../store/search/index';
+} from '../store/search/slice';
+import { fetchMoreBooks } from '../store/search/thunks';
 import BookCard from './BookCard';
 import Loader from './Loader';
 

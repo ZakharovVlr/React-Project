@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch } from '../hooks/store';
-import { fetchHeroBooks, setActiveCollectionId } from '../store/search/index';
+import { setActiveCollectionId } from '../store/search/slice';
+import { fetchHeroBooks } from '../store/search/thunks';
 
 import type { ReactElement } from 'react';
 

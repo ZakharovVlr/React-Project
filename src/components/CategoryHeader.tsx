@@ -5,8 +5,7 @@
 }
 
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { selectTopic } from '../store/search/index';
-import { setTopic } from '../store/search/slice';
+import { selectTopic, setTopic } from '../store/search/slice';
 
 import type { ReactElement } from 'react';
 

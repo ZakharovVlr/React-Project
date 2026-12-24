@@ -3,8 +3,7 @@ import { FaSearch } from 'react-icons/fa';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { selectHeroBooks } from '../store/search/index';
-import { setActiveCollectionId } from '../store/search/slice';
+import { selectHeroBooks, setActiveCollectionId } from '../store/search/slice';
 import BackButton from './ui/BackButton';
 
 import type { ReactElement } from 'react';
