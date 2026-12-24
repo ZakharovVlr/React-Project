@@ -1,14 +1,15 @@
+// src/components/EditorialHero.tsx
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch } from '../hooks/store';
-import { setActiveCollectionId } from '../store/search/slice';
 import { fetchHeroBooks } from '../store/search/thunks';
 
 import type { ReactElement } from 'react';
 
 type EditorialHeroProps = {
-  onOpenArchive: () => void;
+  onOpenArchive?: () => void;
 };
 
 function formatBooksCount(count: number): string {
@@ -23,6 +24,7 @@ export default function EditorialHero({
   onOpenArchive,
 }: EditorialHeroProps): ReactElement {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const featuredCollections = EDITORIAL_COLLECTIONS.filter((c) => c.isFeatured);
 
   useEffect(() => {
@@ -34,7 +36,16 @@ export default function EditorialHero({
   }, [dispatch]);
 
   const handleOpenCollection = (collectionId: string): void => {
-    dispatch(setActiveCollectionId(collectionId));
+    void navigate(`/article/${collectionId}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenArchiveClick = (): void => {
+    if (onOpenArchive) {
+      onOpenArchive();
+    }
+    void navigate('/archive');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -78,7 +89,7 @@ export default function EditorialHero({
         <button
           type='button'
           className='editorial-hero__archive-btn'
-          onClick={onOpenArchive}
+          onClick={handleOpenArchiveClick}
         >
           Все подборки редакции ({EDITORIAL_COLLECTIONS.length}) →
         </button>

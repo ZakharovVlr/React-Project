@@ -1,6 +1,6 @@
 // src/App.tsx
 import { useEffect, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import BookList from './components/BookList';
 import CategoryHeader from './components/CategoryHeader';
@@ -16,20 +16,53 @@ import NotFoundPage from './components/PagesSite/NotFoundPage';
 import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
 import {
-  setActiveCollectionId,
-  selectLoadingStatus,
-  selectError,
-  selectSearchQuery,
-  selectLanguage,
-  selectTopic,
   selectActiveCollectionId,
+  selectError,
+  selectLanguage,
+  selectLoadingStatus,
+  selectSearchQuery,
+  selectTopic,
+  setActiveCollectionId,
+  setTopic,
 } from './store/search/slice';
 import { fetchBooks } from './store/search/thunks';
 
 import type { ReactElement } from 'react';
 
+// Отдельный экран категории для динамического маршрута /category/:topic
+function CategoryPage(): ReactElement {
+  // Извлекаем параметр :topic из URL (useParams автоматически декодирует %20 обратно в пробелы)
+  const { topic: routeTopic = '' } = useParams<{ topic: string }>();
+  const dispatch = useAppDispatch();
+
+  const status = useAppSelector(selectLoadingStatus);
+  const error = useAppSelector(selectError);
+  const storeTopic = useAppSelector(selectTopic);
+
+  // Синхронизируем тему из URL с Redux: нужно при прямом переходе по ссылке или обновлении страницы (F5)
+  useEffect(() => {
+    if (routeTopic && storeTopic !== routeTopic) {
+      dispatch(setTopic(routeTopic));
+    }
+  }, [routeTopic, storeTopic, dispatch]);
+
+  return (
+    <>
+      <SearchForm />
+      <CategoryHeader />
+      {status === 'loading' && <Loader />}
+      {status === 'failed' && <div className='error-message'>{error}</div>}
+      <ErrorBoundary>
+        <BookList />
+      </ErrorBoundary>
+    </>
+  );
+}
+
 export default function App(): ReactElement {
   const navigate = useNavigate();
+  // Получаем текущий объект адреса, чтобы отслеживать возврат на главную страницу ('/')
+  const location = useLocation();
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 
   const status = useAppSelector(selectLoadingStatus);
@@ -39,6 +72,13 @@ export default function App(): ReactElement {
   const topic = useAppSelector(selectTopic);
   const activeCollectionId = useAppSelector(selectActiveCollectionId);
   const dispatch = useAppDispatch();
+
+  // Очищаем выбранную категорию в Redux при возврате на '/' (по клику на «Главная» или стрелке «Назад» в браузере)
+  useEffect(() => {
+    if (location.pathname === '/' && topic) {
+      dispatch(setTopic(''));
+    }
+  }, [location.pathname, topic, dispatch]);
 
   const effectiveArchiveOpen = isArchiveOpen && !searchQuery && !topic;
   const isHomeView =
@@ -105,6 +145,7 @@ export default function App(): ReactElement {
     </>
   );
 
+  // Программный возврат на главную со страницы /archive по кнопке «Назад к библиотеке»
   const handleCloseArchiveRoute = (): void => {
     dispatch(setActiveCollectionId(null));
     void navigate('/');
@@ -115,6 +156,8 @@ export default function App(): ReactElement {
     <Routes>
       <Route path='/' element={<Layout />}>
         <Route index element={mainContent} />
+        {/* Динамический маршрут для страниц категорий (/category/classic, /category/horror и т.д.) */}
+        <Route path='category/:topic' element={<CategoryPage />} />
         <Route
           path='archive'
           element={
@@ -123,8 +166,9 @@ export default function App(): ReactElement {
             </ErrorBoundary>
           }
         />
+        {/* Динамический маршрут для редакционных статей (/article/:articleId) */}
         <Route
-          path='article'
+          path='article/:articleId'
           element={
             <ErrorBoundary>
               <EditorialArticle />

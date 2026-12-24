@@ -1,12 +1,14 @@
+// src/components/EditorialArchive.tsx
 import { useState } from 'react';
 import { FaSearch } from 'react-icons/fa';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
-import { useAppDispatch, useAppSelector } from '../hooks/store';
-import { selectHeroBooks, setActiveCollectionId } from '../store/search/slice';
+import { useAppSelector } from '../hooks/store';
+import { selectHeroBooks } from '../store/search/slice';
 import BackButton from './ui/BackButton';
 
-import type { ReactElement } from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
 
 type EditorialArchiveProps = {
   onClose: () => void;
@@ -15,10 +17,30 @@ type EditorialArchiveProps = {
 export default function EditorialArchive({
   onClose,
 }: EditorialArchiveProps): ReactElement {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const heroBooks = useAppSelector(selectHeroBooks);
-  const [activeTab, setActiveTab] = useState<'latest' | 'search'>('latest');
-  const [query, setQuery] = useState('');
+
+  const query = searchParams.get('q') ?? '';
+  const [activeTab, setActiveTab] = useState<'latest' | 'search'>(() =>
+    query ? 'search' : 'latest'
+  );
+
+  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    const value = e.target.value;
+    if (value) {
+      setSearchParams({ q: value });
+    } else {
+      setSearchParams({});
+    }
+  };
+
+  const handleSelectTab = (tab: 'latest' | 'search'): void => {
+    setActiveTab(tab);
+    if (tab === 'latest' && query) {
+      setSearchParams({});
+    }
+  };
 
   const filteredCollections = EDITORIAL_COLLECTIONS.filter((item) => {
     if (activeTab === 'latest' || !query.trim()) return true;
@@ -42,14 +64,14 @@ export default function EditorialArchive({
         <button
           type='button'
           className={`editorial-archive__tab ${activeTab === 'latest' ? 'editorial-archive__tab--active' : ''}`}
-          onClick={() => setActiveTab('latest')}
+          onClick={() => handleSelectTab('latest')}
         >
           Все выпуски
         </button>
         <button
           type='button'
           className={`editorial-archive__tab ${activeTab === 'search' ? 'editorial-archive__tab--active' : ''}`}
-          onClick={() => setActiveTab('search')}
+          onClick={() => handleSelectTab('search')}
         >
           <FaSearch size={12} />
           <span>Поиск по статьям</span>
@@ -63,7 +85,7 @@ export default function EditorialArchive({
             className='editorial-archive__search-input'
             placeholder='Найти подборку по теме или названию...'
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={handleSearchChange}
             autoFocus
           />
         </div>
@@ -71,7 +93,6 @@ export default function EditorialArchive({
 
       <div className='editorial-archive__list'>
         {filteredCollections.map((item) => {
-          // Если у статьи нет широкой иллюстрации, берём обложку первой книги из подборки
           const fallbackBook = heroBooks.find((b) => b.id === item.bookIds[0]);
           const thumbUrl = item.coverImage ?? fallbackBook?.formats['image/jpeg'];
 
@@ -79,7 +100,10 @@ export default function EditorialArchive({
             <article
               key={item.id}
               className='editorial-archive__row'
-              onClick={() => dispatch(setActiveCollectionId(item.id))}
+              onClick={() => {
+                void navigate(`/article/${item.id}`);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             >
               <time className='editorial-archive__date'>{item.publishedAt}</time>
 
