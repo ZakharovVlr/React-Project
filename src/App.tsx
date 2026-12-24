@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import BookList from './components/BookList';
+import BookModal from './components/BookModal';
 import CategoryHeader from './components/CategoryHeader';
 import CategoryList from './components/CategoryList';
 import EditorialArchive from './components/EditorialArchive';
@@ -28,6 +29,7 @@ import {
 import { fetchBooks } from './store/search/thunks';
 
 import type { ReactElement } from 'react';
+import type { Location } from 'react-router-dom';
 
 // Отдельный экран категории для динамического маршрута /category/:topic
 function CategoryPage(): ReactElement {
@@ -64,6 +66,10 @@ export default function App(): ReactElement {
   // Получаем текущий объект адреса, чтобы отслеживать возврат на главную страницу ('/')
   const location = useLocation();
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+
+  // Извлекаем сохранённый фоновый маршрут, если пользователь открыл модальное окно книги поверх страницы
+  const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)
+    ?.backgroundLocation;
 
   const status = useAppSelector(selectLoadingStatus);
   const error = useAppSelector(selectError);
@@ -153,30 +159,55 @@ export default function App(): ReactElement {
   };
 
   return (
-    <Routes>
-      <Route path='/' element={<Layout />}>
-        <Route index element={mainContent} />
-        {/* Динамический маршрут для страниц категорий (/category/classic, /category/horror и т.д.) */}
-        <Route path='category/:topic' element={<CategoryPage />} />
-        <Route
-          path='archive'
-          element={
-            <ErrorBoundary>
-              <EditorialArchive onClose={handleCloseArchiveRoute} />
-            </ErrorBoundary>
-          }
-        />
-        {/* Динамический маршрут для редакционных статей (/article/:articleId) */}
-        <Route
-          path='article/:articleId'
-          element={
-            <ErrorBoundary>
-              <EditorialArticle />
-            </ErrorBoundary>
-          }
-        />
+    <>
+      {/* Основной диспетчер маршрутов: при открытой модалке рендерит backgroundLocation, чтобы фон не пропадал */}
+      <Routes location={backgroundLocation ?? location}>
+        <Route path='/' element={<Layout />}>
+          <Route index element={mainContent} />
+          <Route path='category/:topic' element={<CategoryPage />} />
+          <Route
+            path='archive'
+            element={
+              <ErrorBoundary>
+                <EditorialArchive onClose={handleCloseArchiveRoute} />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path='article/:articleId'
+            element={
+              <ErrorBoundary>
+                <EditorialArticle />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path='book/:bookId'
+            element={
+              <ErrorBoundary>
+                <BookModal />
+              </ErrorBoundary>
+            }
+          />
+        </Route>
+
+        {/* Вынесли за пределы Layout, чтобы страница 404 рендерилась без Header и Footer */}
         <Route path='*' element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+      </Routes>
+
+      {/* Второй диспетчер маршрутов: рендерит модальное окно поверх фоновой страницы при клике с сайта */}
+      {backgroundLocation && (
+        <Routes>
+          <Route
+            path='/book/:bookId'
+            element={
+              <ErrorBoundary>
+                <BookModal />
+              </ErrorBoundary>
+            }
+          />
+        </Routes>
+      )}
+    </>
   );
 }

@@ -1,8 +1,6 @@
-// src/components/Layout.tsx
+// src/components/PagesSite/Layout.tsx
 import { Outlet } from 'react-router-dom';
 
-import BookModal from '../BookModal';
-import { ErrorBoundary } from '../ErrorBoundary';
 import Footer from '../Footer';
 import Header from '../Header';
 
@@ -15,9 +13,6 @@ export default function Layout(): ReactElement {
       <main className='page__content'>
         <Outlet />
       </main>
-      <ErrorBoundary>
-        <BookModal />
-      </ErrorBoundary>
       <Footer />
     </div>
   );

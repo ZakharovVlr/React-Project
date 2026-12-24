@@ -3,28 +3,53 @@
 */
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
-import { useAppSelector, useAppDispatch } from '../hooks/store';
-import {
-  selectActiveBook,
-  setActiveBook,
-  setSearchQuery,
-  setTopic,
-} from '../store/search/slice';
+import { useAppDispatch, useAppSelector } from '../hooks/store';
+import { selectActiveBook, setActiveBook, setSearchQuery } from '../store/search/slice';
+import { fetchBookById } from '../store/search/thunks';
 import { formatAuthorName } from '../utils/formatAuthorName';
 import BookCover from './ui/BookCover';
 
 import type { ReactElement } from 'react';
 
 export default function BookModal(): ReactElement | null {
+  const { bookId } = useParams<{ bookId: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
   const book = useAppSelector(selectActiveBook);
   const dispatch = useAppDispatch();
+
+  const backgroundLocation = (location.state as { backgroundLocation?: unknown } | null)
+    ?.backgroundLocation;
+
+  // Подгружаем книгу по ID из URL при прямом открытии ссылки /book/:bookId или после F5
+  useEffect(() => {
+    const numericId = Number(bookId);
+    if (!bookId || Number.isNaN(numericId)) return;
+    if (book?.id === numericId) return;
+
+    const promise = dispatch(fetchBookById(numericId));
+    return (): void => {
+      promise.abort();
+    };
+  }, [bookId, book, dispatch]);
+
+  const handleClose = (): void => {
+    dispatch(setActiveBook(null));
+    if (backgroundLocation) {
+      void navigate(-1);
+    } else {
+      void navigate('/', { replace: true });
+    }
+  };
+
   useEffect(() => {
     if (!book) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        dispatch(setActiveBook(null));
+        handleClose();
       }
     };
 
@@ -35,7 +60,7 @@ export default function BookModal(): ReactElement | null {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [book, dispatch]);
+  });
 
   if (!book) return null;
 
@@ -52,10 +77,6 @@ export default function BookModal(): ReactElement | null {
     book.formats['text/plain; charset=utf-8'] ||
     book.formats['text/plain; charset=us-ascii'];
 
-  const handleClose = (): void => {
-    dispatch(setActiveBook(null));
-  };
-
   // Объединяем subjects и bookshelves, убираем дубликаты и технические префиксы
   const rawTags = [...(book.subjects ?? []), ...(book.bookshelves ?? [])];
   const cleanedTags = Array.from(
@@ -64,8 +85,8 @@ export default function BookModal(): ReactElement | null {
 
   const handleTagClick = (tag: string): void => {
     dispatch(setSearchQuery(''));
-    dispatch(setTopic(tag));
     dispatch(setActiveBook(null));
+    void navigate(`/category/${encodeURIComponent(tag)}`);
   };
 
   return createPortal(

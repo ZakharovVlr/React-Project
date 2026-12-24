@@ -1,6 +1,6 @@
 // src/components/EditorialArticle.tsx
 import { useEffect } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
 
 import { EDITORIAL_COLLECTIONS } from '../constants/editorialHero';
 import { useAppDispatch, useAppSelector } from '../hooks/store';
@@ -20,6 +20,7 @@ import type { ReactElement } from 'react';
 export default function EditorialArticle(): ReactElement {
   const { articleId } = useParams<{ articleId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
 
   const activeCollectionId = useAppSelector(selectActiveCollectionId);
@@ -49,6 +50,13 @@ export default function EditorialArticle(): ReactElement {
     dispatch(setActiveCollectionId(null));
     void navigate('/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenBook = (book: (typeof collectionBooks)[number]): void => {
+    dispatch(setActiveBook(book));
+    void navigate(`/book/${book.id}`, {
+      state: { backgroundLocation: location },
+    });
   };
 
   return (
@@ -95,7 +103,7 @@ export default function EditorialArticle(): ReactElement {
             <section key={book.id} className='editorial-article__book'>
               <div
                 className='editorial-article__book-cover-wrap'
-                onClick={() => dispatch(setActiveBook(book))}
+                onClick={() => handleOpenBook(book)}
               >
                 <BookCover
                   src={coverUrl}
@@ -110,7 +118,7 @@ export default function EditorialArticle(): ReactElement {
                 <button
                   type='button'
                   className='editorial-article__book-title-btn'
-                  onClick={() => dispatch(setActiveBook(book))}
+                  onClick={() => handleOpenBook(book)}
                 >
                   {book.title}
                 </button>
@@ -122,7 +130,7 @@ export default function EditorialArticle(): ReactElement {
               <button
                 type='button'
                 className='editorial-article__read-link'
-                onClick={() => dispatch(setActiveBook(book))}
+                onClick={() => handleOpenBook(book)}
               >
                 Открыть книгу →
               </button>
