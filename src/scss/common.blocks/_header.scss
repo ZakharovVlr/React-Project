@@ -16,8 +16,9 @@
     font-weight: 400;
     font-size: 30px;
     font-family: var(--font-logo);
-    font-style: italic; // Было italic — с normal будут те самые каллиграфические формы
+    font-style: italic;
     letter-spacing: 0.5px;
+    text-decoration: none;
 
     @media (width <=400px) {
       font-size: 26px;
@@ -142,6 +143,12 @@
       &:focus-visible {
         outline: 2px solid var(--color-accent-border);
         outline-offset: -2px;
+      }
+
+      &--active {
+        font-weight: 700;
+        background-color: var(--color-border);
+        border-left: 3px solid var(--color-accent-border);
       }
     }
   }
