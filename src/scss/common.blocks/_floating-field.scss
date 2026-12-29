@@ -81,11 +81,15 @@
   }
 
   &__hint {
-    padding-left: 14px;
+    padding-left: 1px;
     color: var(--color-text);
     font-size: 12px;
     line-height: 1.4;
     opacity: 0.72;
+
+    @media (width <=600px) {
+      font-size: 9px;
+    }
   }
 
   &--error {
