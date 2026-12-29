@@ -1,6 +1,7 @@
 // src/components/SearchForm.tsx
 
 import { useEffect, useState, useRef } from 'react';
+import { GoTriangleUp } from 'react-icons/go';
 
 import { useAppDispatch, useAppSelector } from '../../hooks/store';
 import {
@@ -149,16 +150,7 @@ export default function SearchForm(): ReactElement {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setIsOpen(false)}
             >
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                viewBox='0 0 24 24'
-                height='24px'
-                width='24px'
-                fill='currentColor'
-                aria-hidden='true'
-              >
-                <path d='M6.4,13.4L5,12l7-7l7,7l-1.4,1.4L12,7.82L6.4,13.4Z' />
-              </svg>
+              <GoTriangleUp size={24} />
             </button>
           </li>
         </ul>

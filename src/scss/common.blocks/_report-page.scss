@@ -1,0 +1,217 @@
+// src/scss/common.blocks/_report-page.scss
+
+.report-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 0 56px;
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 8px 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+      border-color: var(--color-text);
+    }
+  }
+
+  &__card {
+    padding: 32px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    @media (width <=520px) {
+      padding: 20px 16px;
+    }
+  }
+
+  &__tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 28px;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  &__tab {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 500;
+    font-size: 14px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.72;
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &--active {
+      font-weight: 600;
+      background-color: var(--color-border);
+      opacity: 1;
+    }
+  }
+
+  &__tab-icon {
+    flex-shrink: 0;
+
+    &--bug {
+      color: #e05252;
+    }
+
+    &--complaint {
+      color: #f5b942;
+    }
+  }
+
+  &__header {
+    margin-bottom: 24px;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1.25;
+
+    @media (width <=520px) {
+      font-size: 22px;
+    }
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0.75;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__error-banner {
+    margin: 0;
+    padding: 12px 14px;
+    color: #e05252;
+    font-size: 14px;
+    background-color: rgb(224 82 82 / 10%);
+    border: 1px solid rgb(224 82 82 / 35%);
+    border-radius: 8px;
+  }
+
+  &__submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 14px 24px;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    background-color: var(--color-border);
+    border: 1px solid var(--color-accent-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.15s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  &__success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  &__success-icon {
+    margin-bottom: 16px;
+    color: #4caf50;
+  }
+
+  &__success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 24px;
+
+    .report-page__submit {
+      width: auto;
+    }
+  }
+
+  &__secondary-btn {
+    padding: 14px 24px;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--color-border);
+    }
+  }
+}
+
+.floating-field__select {
+  cursor: pointer;
+
+  option {
+    color: var(--color-text);
+    background-color: var(--color-bg);
+  }
+}
+
+.floating-field__select ~ .floating-field__label {
+  top: 0;
+  color: var(--color-accent-border);
+  font-weight: 500;
+  font-size: 12px;
+  opacity: 1;
+}

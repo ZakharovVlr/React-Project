@@ -1,14 +1,7 @@
 /* src/components/HeaderMenu.tsx */
-import {
-  FaBookOpen,
-  FaBug,
-  FaGithub,
-  FaGlobe,
-  FaHome,
-  FaInfoCircle,
-  FaMoon,
-  FaSun,
-} from 'react-icons/fa';
+import { BsFillSunFill } from 'react-icons/bs';
+import { FaGithub, FaGlobe, FaInfoCircle, FaMoon } from 'react-icons/fa';
+import { GoAlertFill, GoArchive, GoHomeFill } from 'react-icons/go';
 import { NavLink } from 'react-router-dom';
 
 import type { ReactElement } from 'react';
@@ -47,14 +40,14 @@ export default function HeaderMenu({
         <ul className='header__menu-list'>
           <li className='header__menu-item'>
             <NavLink className={getNavLinkClass} end onClick={onClose} to='/'>
-              <FaHome size={24} />
+              <GoHomeFill size={24} />
               <span>Главная</span>
             </NavLink>
           </li>
 
           <li className='header__menu-item'>
             <NavLink className={getNavLinkClass} onClick={onClose} to='/archive'>
-              <FaBookOpen size={24} />
+              <GoArchive size={24} />
               <span>Архив подборок</span>
             </NavLink>
           </li>
@@ -67,15 +60,15 @@ export default function HeaderMenu({
           </li>
 
           <li className='header__menu-item'>
-            <button className='header__menu-btn' type='button'>
-              <FaBug size={24} />
-              <span>Сообщить об ошибке</span>
-            </button>
+            <NavLink className={getNavLinkClass} onClick={onClose} to='/report'>
+              <GoAlertFill size={24} />
+              <span>Служба поддержки</span>
+            </NavLink>
           </li>
 
           <li className='header__menu-item'>
             <button className='header__menu-btn' onClick={onToggleTheme} type='button'>
-              {theme === 'dark' ? <FaSun size={24} /> : <FaMoon size={24} />}
+              {theme === 'dark' ? <BsFillSunFill size={24} /> : <FaMoon size={24} />}
               <span>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</span>
             </button>
           </li>

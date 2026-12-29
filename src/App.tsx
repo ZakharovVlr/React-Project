@@ -14,6 +14,7 @@ import HomeShelves from './components/HomeShelves';
 import Loader from './components/Loader';
 import Layout from './components/PagesSite/Layout';
 import NotFoundPage from './components/PagesSite/NotFoundPage';
+import ReportPage from './components/PagesSite/ReportPage';
 import SearchForm from './components/SearchForm/SearchForm';
 import { useAppDispatch, useAppSelector } from './hooks/store';
 import {
@@ -186,6 +187,14 @@ export default function App(): ReactElement {
             element={
               <ErrorBoundary>
                 <BookModal />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path='report'
+            element={
+              <ErrorBoundary>
+                <ReportPage />
               </ErrorBoundary>
             }
           />
